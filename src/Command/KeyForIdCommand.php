@@ -17,7 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class KeyForIdCommand extends Command
 {
-    public function __construct(private ApiKeyManager $akm)
+    public function __construct(private readonly ApiKeyManager $akm)
     {
         parent::__construct();
     }

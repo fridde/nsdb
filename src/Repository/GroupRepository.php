@@ -29,7 +29,7 @@ class GroupRepository extends EntityRepository
 
     public function getActiveGroupsFromSegmentWithStartYear(Segment $segment, int $startYear): Collection
     {
-        $sortFunction = fn(Group $g1, Group $g2) => $g1->getSchool()->getVisitOrder() - $g2->getSchool()->getVisitOrder();
+        $sortFunction = fn(Group $g1, Group $g2) => $g1->School->VisitOrder - $g2->School->VisitOrder;
 
         return $this
             ->isActive()
@@ -43,9 +43,9 @@ class GroupRepository extends EntityRepository
     public function getActiveSiblingGroups(Group $group): Collection
     {
         return $this
-            ->hasStartYear($group->getStartYear())
-            ->hasSegment($group->getSegment())
-            ->hasSchool($group->getSchool())
+            ->hasStartYear($group->StartYear)
+            ->hasSegment($group->Segment)
+            ->hasSchool($group->School)
             ->isActive()
             ->getMatching();
     }

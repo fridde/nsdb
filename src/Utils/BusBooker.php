@@ -10,11 +10,11 @@ class BusBooker
     private const BUS_ROUTES_PATH = '/data/bus_routes.json';
 
     public function __construct(
-        private HttpClientInterface $client,
-        private Settings $settings,
-        private string $baseUrl,
-        private string $apiKey,
-        private int $customerNr
+        private readonly HttpClientInterface $client,
+        private readonly Settings            $settings,
+        private readonly string              $baseUrl,
+        private readonly string              $apiKey,
+        private readonly int                 $customerNr
     )
     {
     }

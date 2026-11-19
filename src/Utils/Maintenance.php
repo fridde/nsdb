@@ -3,7 +3,7 @@
 namespace App\Utils;
 
 use Carbon\Carbon;
-use Spatie\DbDumper\Databases\MySql;
+//use Spatie\DbDumper\Databases\MySql;
 
 class Maintenance
 {
@@ -18,18 +18,18 @@ class Maintenance
         $this->dbPassword = $dbSettings['password'];
     }
 
-    public function dumpDb(): void
-    {
-        $fileName = $this->dbName . '_backup@';
-        $fileName .= str_replace([':', ' '], ['', '_'], Carbon::now()->toDateTimeString());
-        $fileName .= '.sql';
-
-        MySql::create()
-            ->setDbName($this->dbName)
-            ->setUserName($this->dbUser)
-            ->setPassword($this->dbPassword)
-            ->doNotUseColumnStatistics()
-            ->dumpToFile('backup/' . $fileName);
-    }
+//    public function dumpDb(): void
+//    {
+//        $fileName = $this->dbName . '_backup@';
+//        $fileName .= str_replace([':', ' '], ['', '_'], Carbon::now()->toDateTimeString());
+//        $fileName .= '.sql';
+//
+//        MySql::create()
+//            ->setDbName($this->dbName)
+//            ->setUserName($this->dbUser)
+//            ->setPassword($this->dbPassword)
+//            ->doNotUseColumnStatistics()
+//            ->dumpToFile('backup/' . $fileName);
+//    }
 
 }

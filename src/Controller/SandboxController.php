@@ -25,9 +25,9 @@ class SandboxController extends AbstractController
 {
 
     public function __construct(
-        LoggerInterface         $logger,
-        private Filesystem      $fs,
-        private KernelInterface $kernel
+        LoggerInterface                  $logger,
+        private readonly Filesystem      $fs,
+        private readonly KernelInterface $kernel
     )
     {
         $GLOBALS['logger'] = $logger;

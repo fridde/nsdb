@@ -23,7 +23,7 @@ class MessageDetails
     ];
 
     public function __construct(
-        private Settings $settings
+        private readonly Settings $settings
     )
     {
     }

@@ -23,50 +23,65 @@ class Visit
 
     #[ORM\Id, ORM\Column, ORM\GeneratedValue]
     #[Serializable]
-    protected int $id;
+    public int $id;
 
     #[RunOnChange(isAssociative: true)]
     #[ORM\ManyToOne(inversedBy: "Visits")]
-    protected ?Group $Group;
+    public protected(set) ?Group $Group;
 
     #[ORM\Column]
     #[RunOnChange]
-    protected string $Date;
+    public string $Date {
+        get => Carbon::parse($this->Date)->toDateString();
+        set(\DateTime|string $Date) {
+            if ($Date instanceof \DateTime) {
+                $Date = Carbon::instance($Date)->toDateString();
+            }
+            $this->Date = $Date;
+        }
+    }
 
     #[RunOnChange(isAssociative: true)]
     #[ORM\ManyToOne(inversedBy: "Visits")]
-    protected Topic $Topic;
+    public Topic $Topic;
 
     /** This is the owning side. The visit has many colleagues (=users)
      */
     #[RunOnChange(isCollection: true)]
     #[ORM\ManyToMany(targetEntity: User::class, inversedBy: "Visits")]
     #[ORM\JoinTable(name: "colleagues_visits")]
-    protected Collection $Colleagues;
+    public Collection $Colleagues;
 
-    #[ORM\OneToMany(mappedBy: "Visit", targetEntity: Note::class)]
-    protected Collection $Notes;
+    #[ORM\OneToMany(targetEntity: Note::class, mappedBy: "Visit")]
+    public Collection $Notes {
+        get => ExtendedCollection::create($this->Notes);
+    }
 
     #[RunOnChange]
     #[ORM\Column]
-    protected bool $Confirmed = false;
+    public bool $Confirmed = false;
 
     #[RunOnChange]
     #[ORM\Column(nullable: true)]
-    protected ?string $Time;
+    public ?string $Time;
 
     #[RunOnChange]
     #[ORM\Column]
-    protected bool $Status = true;
+    public bool $Status = true {
+        get => (bool) $this->Status;
+        set(int|bool $status) => (bool) $status;
+    }
 
     #[ORM\Column(type: Types::SMALLINT)]
-    protected int $BusStatus = 0;
+    public int $BusStatus = 0 {
+        set(int|bool $busStatus) => (int) $busStatus;
+    }
 
     #[ORM\Column(type: Types::SMALLINT, nullable: true)]
-    protected ?int $Rating;
+    public ?int $Rating;
 
-    public const BUS_IS_BOOKED = 1;
-    public const BUS_IS_BOOKED_AND_CONFIRMED = 2;
+    public const int BUS_IS_BOOKED = 1;
+    public const int BUS_IS_BOOKED_AND_CONFIRMED = 2;
 
     public function __construct()
     {
@@ -77,31 +92,14 @@ class Visit
     public function __toString(): string
     {
         $s = $this->getDateString() . ', ';
-        $s .= $this->getTopic()->getShortName();
+        $s .= $this->Topic->ShortName;
         if ($this->hasGroup()) {
-            $s .= ', ' . mb_strtoupper($this->getGroup()?->getSchool()->getId());
-            $s .= ': ' . $this->getGroup()?->getName();
+            $s .= ', ' . mb_strtoupper($this->Group?->School->id);
+            $s .= ': ' . $this->Group?->Name;
         }
         return $s;
     }
 
-
-    public function getId(): int
-    {
-        return $this->id;
-    }
-
-
-    public function setId(int $id): void
-    {
-        $this->id = $id;
-    }
-
-
-    public function getGroup(): ?Group
-    {
-        return $this->Group;
-    }
 
     #[ConvertToEntityFirst]
     public function setGroup(?Group $Group): void
@@ -109,58 +107,29 @@ class Visit
         $this->Group = $Group;
     }
 
-    public function hasGroup(): bool
+    public function getGroup(): ?Group
     {
-        return $this->getGroup() instanceof Group;
+        return $this->Group;
     }
 
+    public function hasGroup(): bool
+    {
+        return $this->Group instanceof Group;
+    }
 
-    public function getDate(): Carbon
+    public function getDateInstance(): Carbon
     {
         return Carbon::parse($this->Date);
     }
 
-
-    public function setDate(\DateTime|string $Date): void
-    {
-        if ($Date instanceof \DateTime) {
-            $Date = Carbon::instance($Date)->toDateString();
-        }
-        $this->Date = $Date;
-    }
-
     public function getDateString(): string
     {
-        return $this->getDate()->toDateString();
+        return $this->Date;  // TODO: remove instances of this function
     }
 
     public function setDateString(string $Date): void
     {
-        $this->setDate($Date);
-    }
-
-
-    public function getTopic(): Topic
-    {
-        return $this->Topic;
-    }
-
-
-    public function setTopic(Topic $Topic): void
-    {
-        $this->Topic = $Topic;
-    }
-
-
-    public function getColleagues(): Collection
-    {
-        return $this->Colleagues;
-    }
-
-
-    public function setColleagues(Collection $Colleagues): void
-    {
-        $this->Colleagues = $Colleagues;
+        $this->Date = $Date; // TODO: remove instances of this function
     }
 
     public function addColleague(User $user): void
@@ -173,30 +142,10 @@ class Visit
         $this->Colleagues->removeElement($user);
     }
 
-
-    public function getNotes(): ExtendedCollection
-    {
-        return ExtendedCollection::create($this->Notes);
-    }
-
-
-    public function setNotes(Collection $Notes): void
-    {
-        $this->Notes = $Notes;
-    }
-
-
     public function isConfirmed(): bool
     {
         return $this->Confirmed;
     }
-
-
-    public function setConfirmed(bool $Confirmed): void
-    {
-        $this->Confirmed = $Confirmed;
-    }
-
 
     public function getTime(): ?string
     {
@@ -205,39 +154,12 @@ class Visit
 
     public function hasTime(): bool
     {
-        return !empty($this->getTime());
-    }
-
-    public function setTime(?string $Time): void
-    {
-        $this->Time = $Time;
-    }
-
-
-    public function getStatus(): bool
-    {
-        return (bool) $this->Status;
-    }
-
-
-    public function setStatus(int|bool $Status): void
-    {
-        $this->Status = (bool)$Status;
+        return !empty($this->Time);
     }
 
     public function isActive(): bool
     {
         return $this->Status;
-    }
-
-    public function getBusStatus(): int
-    {
-        return $this->BusStatus;
-    }
-
-    public function setBusStatus(int|bool $BusStatus): void
-    {
-        $this->BusStatus = (int)$BusStatus;
     }
 
     public function BusIsAtLeastBooked(): bool
@@ -250,7 +172,7 @@ class Visit
         if (!$this->hasGroup() || !$this->isActive()) {
             return false;
         }
-        return $this->getGroup()?->getSchool()->needsBus($this->getTopic()->getLocation());
+        return $this->Group?->School->needsBus($this->Topic->Location);
     }
 
     public function needsFood(): bool
@@ -258,19 +180,7 @@ class Visit
         if (!$this->hasGroup()) {
             return false;
         }
-        return !empty($this->getTopic()->getFood());
-    }
-
-
-    public function getRating(): ?int
-    {
-        return $this->Rating;
-    }
-
-
-    public function setRating(int $Rating): void
-    {
-        $this->Rating = $Rating;
+        return !empty($this->Topic->Food);
     }
 
     public function hasRating(): bool
@@ -280,12 +190,12 @@ class Visit
 
     public function isAfter(Carbon $date): bool
     {
-        return $date->lte($this->getDate());
+        return $date->lte($this->getDateInstance());
     }
 
     public function isBefore(Carbon $futureDate): bool
     {
-        return $futureDate->gt($this->getDate());
+        return $futureDate->gt($this->getDateInstance());
     }
 
     public function isAfterToday(): bool
@@ -298,8 +208,8 @@ class Visit
      */
     public function compareDateWithVisit(self $visit): int
     {
-        $d1 = $this->getDate();
-        $d2 = $visit->getDate();
+        $d1 = $this->getDateInstance();
+        $d2 = $visit->getDateInstance();
 
         if($d1->eq($d2)){
             return 0;
@@ -311,15 +221,15 @@ class Visit
 
     public function getLabel(): string
     {
-        $vars = [$this->getTopic()->getShortName()];
+        $vars = [$this->Topic->ShortName];
         $txt = '%s (Reservtillfälle)';
 
         if ($this->hasGroup()) {
             $txt = '%s med %s från %s (%s)';
             $vars = array_merge($vars, [
-                $this->getGroup()?->getName(),
-                $this->getGroup()?->getSchool()->getName(),
-                $this->getGroup()?->getUser()?->getFullName()
+                $this->Group?->Name,
+                $this->Group?->School->Name,
+                $this->Group?->User?->getFullName()
             ]);
         }
 

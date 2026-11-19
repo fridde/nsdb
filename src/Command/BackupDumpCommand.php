@@ -15,7 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class BackupDumpCommand extends Command
 {
-    public function __construct(private Maintenance $maintenance)
+    public function __construct(private readonly Maintenance $maintenance)
     {
         parent::__construct();
     }

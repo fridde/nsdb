@@ -13,7 +13,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 class ApiKeyVoter extends Voter
 {
 
-    public function __construct(private ApiKeyManager $akm)
+    public function __construct(private readonly ApiKeyManager $akm)
     {
     }
 

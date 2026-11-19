@@ -23,9 +23,9 @@ use App\Repository\UserRepository;
 use App\Repository\VisitRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
-class RepoContainer
+readonly class RepoContainer
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

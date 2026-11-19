@@ -27,8 +27,8 @@ class SchoolPageController extends AbstractController
 {
 
     public function __construct(
-        private Settings $settings,
-        private RepoContainer $rc
+        private readonly Settings      $settings,
+        private readonly RepoContainer $rc
     )
     {
     }
@@ -59,7 +59,7 @@ class SchoolPageController extends AbstractController
         $segments = array_fill_keys(Segment::getValues(), []);
         foreach ($groups as $group) {
             /** @var Group $group */
-            $segments[$group->getSegment()->value][] = $group;
+            $segments[$group->Segment->value][] = $group;
         }
         $data['segments'] = array_filter($segments);
         $data['segment_labels'] = Segment::getLabels();
@@ -74,7 +74,7 @@ class SchoolPageController extends AbstractController
 
         $data['users'] = $users;
         $data['pending_users'] = $users->filter(
-            fn(User $u) => $u->isPending() && !in_array($u->getId(), $ignoreApproval, false)
+            fn(User $u) => $u->isPending() && !in_array($u->id, $ignoreApproval, false)
         );
         $data['ignore_approval'] = json_encode($ignoreApproval);
 

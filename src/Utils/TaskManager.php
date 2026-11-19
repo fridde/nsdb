@@ -55,9 +55,9 @@ class TaskManager
 
 
     public function __construct(
-        private Settings      $settings,
-        private RepoContainer $rc,
-        private Calendar      $calendar
+        private readonly Settings      $settings,
+        private readonly RepoContainer $rc,
+        private readonly Calendar      $calendar
     )
     {
         $this->recordRepo = $this->rc->getRecordRepo();
@@ -76,7 +76,7 @@ class TaskManager
             ->getMatching()->first();
 
         if ($record instanceof Record) {
-            $dt = $record->getCreated();
+            $dt = $record->Created;
         } else {
             $dt = Carbon::create(1900); // default "long time ago"
         }
@@ -132,7 +132,7 @@ class TaskManager
 
             if(is_array($result)){
                 $record = new Record($taskName);
-                $record->setContent($result);
+                $record->Content = $result;
                 $this->rc->getEntityManager()->persist($record);
                 $this->rc->getEntityManager()->flush();
             }
@@ -219,7 +219,7 @@ class TaskManager
         /** @var Group $group  */
         $group = $this->rc->getGroupRepo()->find($record->getFromContent('group'));
 
-        return $group->getVisits()->map(fn(Visit $v) => $v->getId())->toArray();
+        return $group->getVisits()->map(fn(Visit $v) => $v->id)->toArray();
     }
 
     private function getVisitIdsForUserRecord(Record $record): array
@@ -227,7 +227,7 @@ class TaskManager
         /** @var User $user  */
         $user = $this->rc->getUserRepo()->find($record->getFromContent('user'));
 
-        return $user->getAllVisits()->map(fn(Visit $v) => $v->getId())->toArray();
+        return $user->getAllVisits()->map(fn(Visit $v) => $v->id)->toArray();
     }
 
 

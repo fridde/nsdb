@@ -23,8 +23,8 @@ class CronController extends AbstractController
 
 
     public function __construct(
-        private KernelInterface $kernel,
-        private TaskManager $taskManager
+        private readonly KernelInterface $kernel,
+        private readonly TaskManager     $taskManager
     )
     {
     }

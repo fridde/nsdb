@@ -17,35 +17,35 @@ class School
 {
     //public array $standard_members = ['id', 'Name', 'Status', 'BusRule', 'FoodRule', 'Status'];
 
-    public const NATURSKOLAN = 'natu';
+    public const string NATURSKOLAN = 'natu';
 
     #[ORM\Id, ORM\Column]
-    protected string $id;
+    public string $id;
 
     #[ORM\Column]
-    protected string $Name;
+    public string $Name;
 
     #[ORM\Column(nullable: true)]
-    protected ?string $Coordinates;
+    public ?string $Coordinates;
 
     #[ORM\Column(type: Types::SMALLINT)]
-    protected int $VisitOrder;
+    public int $VisitOrder;
 
     #[ORM\Column(options: ["default" => 0])]
-    protected int $BusRule = 0;
+    public int $BusRule = 0;
 
     #[ORM\Column]
-    protected bool $Status = true;
+    public bool $Status = true {
+        set(int|bool $status) => (bool) $status;
+    }
 
-
-    #[ORM\OneToMany(mappedBy: "School", targetEntity: Group::class)]
+    #[ORM\OneToMany(targetEntity: Group::class, mappedBy: "School")]
     #[ORM\OrderBy(["Name" => "ASC"])]
-    protected Collection $Groups;
+    public Collection $Groups;
 
-
-    #[ORM\OneToMany(mappedBy: "School", targetEntity: User::class)]
+    #[ORM\OneToMany(targetEntity: User::class, mappedBy: "School")]
     #[ORM\OrderBy(["FirstName" => "ASC"])]
-    protected Collection $Users;
+    public protected(set) Collection $Users;
 
 
     public function __construct()
@@ -56,76 +56,26 @@ class School
 
     public function __toString(): string
     {
-        return $this->getName();
-    }
-
-    public function equals(School $school): bool
-    {
-        return $this->getId() === $school->getId();
-    }
-
-    public function getId(): string
-    {
-        return $this->id;
-    }
-
-    public function setId(string $id): void
-    {
-        $this->id = $id;
-    }
-
-    public function getName(): string
-    {
         return $this->Name;
     }
 
-    public function setName($Name): void
+    public function equals(self $school): bool
     {
-        $this->Name = $Name;
-    }
-
-    public function getCoordinates(): string
-    {
-        return $this->Coordinates;
-    }
-
-    public function setCoordinates(?string $Coordinates): void
-    {
-        $this->Coordinates = $Coordinates;
-    }
-
-    public function getVisitOrder(): int
-    {
-        return $this->VisitOrder;
-    }
-
-    public function setVisitOrder(int $VisitOrder): void
-    {
-        $this->VisitOrder = $VisitOrder;
-    }
-
-    public function getBusRule(): int
-    {
-        return $this->BusRule;
-    }
-
-    public function setBusRule(int $BusRule): void
-    {
-        $this->BusRule = $BusRule;
+        return $this->id === $school->id;
     }
 
     public function addLocationToBusRule(Location $location): void
     {
-        $locationBusValue = 1 << $location->getId();  // 2^id
+        $locationBusValue = 1 << $location->id;  // 2^id
 
-        $this->setBusRule($this->getBusRule() | $locationBusValue);
+        $this->BusRule |= $locationBusValue;
     }
 
     public function removeLocationFromBusRule(Location $location): void
     {
-        $locationBusValue = 1 << $location->getId(); // 2^id
+        $locationBusValue = 1 << $location->id; // 2^id
 
-        $this->setBusRule($this->getBusRule() ^ $locationBusValue); // removes the corresponding bit
+        $this->BusRule ^= $locationBusValue; // removes the corresponding bit
     }
 
     public function updateBusRule(Location $location, bool $needsBus): void
@@ -142,29 +92,9 @@ class School
         if ($location === null) {
             return false;
         }
-        $locationBusValue = 1 << $location->getId();
+        $locationBusValue = 1 << $location->id;
 
-        return $this->getBusRule() & $locationBusValue; // bitwise
-    }
-
-    public function getStatus(): bool
-    {
-        return $this->Status;
-    }
-
-    public function setStatus(int|bool $status): void
-    {
-        $this->Status = (bool)$status;
-    }
-
-    public function getGroups(): Collection
-    {
-        return $this->Groups;
-    }
-
-    public function getUsers(): Collection
-    {
-        return $this->Users;
+        return $this->BusRule & $locationBusValue; // bitwise
     }
 
     #[ConvertToEntityFirst]
@@ -180,24 +110,19 @@ class School
     {
         $startYear = $startYear ?? Carbon::today()->year;
 
-        return $this->getGroups()->filter(fn(Group $g) =>
+        return $this->Groups->filter(fn(Group $g) =>
             ($startYear === false || $g->hasStartYear($startYear))
             && ($g->isSegment($segment))
             && ($g->isActive())
         );
     }
 
-    public function setGroups(Collection|ExtendedCollection $Groups): void
-    {
-        $this->Groups = $Groups;
-    }
-
     public function getSegments(): ExtendedCollection
     {
         return ExtendedCollection::create(
-            $this->getGroups()
+            $this->Groups
                 ->filter(fn(Group $g) => $g->isActive())
-                ->map(fn(Group $g) => $g->getSegment()))
+                ->map(fn(Group $g) => $g->Segment))
             ->unique();
     }
 

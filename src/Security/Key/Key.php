@@ -41,12 +41,6 @@ class Key
     }
 
 
-    public function getType(): ?string
-    {
-        return $this->type;
-    }
-
-
     public function setType(string $type): self
     {
         $this->type = $type;
@@ -55,18 +49,12 @@ class Key
 
     public function isType(string $type): bool
     {
-        return $this->getType() === $type;
+        return $this->type === $type;
     }
 
     public function isValidType(): bool
     {
         return in_array($this->type, self::VALID_TYPES ,true);
-    }
-
-
-    public function getId(): ?string
-    {
-        return $this->id;
     }
 
 

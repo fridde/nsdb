@@ -29,16 +29,16 @@ class Calendar
         'auth_provider_x509_cert_url' => 'https://www.googleapis.com/oauth2/v1/certs'
     ];
 
-    private const TIMEZONE = 'Europe/Stockholm';
-    private const QUOTA_WAIT_TIME = 100_000;
+    private const string TIMEZONE = 'Europe/Stockholm';
+    private const int QUOTA_WAIT_TIME = 100_000;
 
     private string $calendarId;
 
 
     public function __construct(
-        array $googleSettings,
-        private Settings $settings,
-        private UrlGeneratorInterface $router
+        array                                  $googleSettings,
+        private readonly Settings              $settings,
+        private readonly UrlGeneratorInterface $router
     )
     {
         $this->client = new Google_Client();
@@ -122,8 +122,8 @@ class Calendar
 
         return [
             'id' => $this->createEventId($calendarEvent),
-            'title' => $calendarEvent->getTitle(),
-            'description' => [$calendarEvent->getDescription() ?? ''],
+            'title' => $calendarEvent->Title,
+            'description' => [$calendarEvent->Description ?? ''],
             'start' => $start,
             'end' => $end,
             'isAllDay' => $changeCount === 0, // no time string was given
@@ -132,7 +132,7 @@ class Calendar
 
     public function syncEventWithEntity(CalendarEvent|Visit $entity): void
     {
-        if(!$entity->getStatus()){
+        if(!$entity->Status){
             $this->deleteEventForEntity($entity);
             $this->waitDueToQuota();
             return;
@@ -229,14 +229,14 @@ class Calendar
 
         $firstLetterBase32 = base_convert(ord($firstLetter), 10, 32);
 
-        $number = str_pad($event->getId(), 8, '0', STR_PAD_LEFT);
+        $number = str_pad($event->id, 8, '0', STR_PAD_LEFT);
 
         return $firstLetterBase32 . $number;
     }
 
     private function createTitleForVisit(Visit $visit): string
     {
-        $colleagues = $visit->getColleagues()->toArray();
+        $colleagues = $visit->Colleagues->toArray();
         $colleagueString = (empty($colleagues)
             ? '?'
             : implode('+', array_map(fn(User $u) => $u->getFilteredAcronym(), $colleagues))
@@ -244,7 +244,7 @@ class Calendar
 
         $titleStart = trim(sprintf('[%s] %s',
             $colleagueString,
-            $visit->getTopic()->getShortName(),
+            $visit->Topic->ShortName,
         ));
         if (!$visit->hasGroup()) {
             return sprintf('%s (Reservtillfälle)', $titleStart);
@@ -252,10 +252,10 @@ class Calendar
 
         return sprintf('%s med %s från %s (%s %s)',
             $titleStart,
-            $visit->getGroup()?->getName(),
-            $visit->getGroup()?->getSchool()->getName(),
-            $visit->getGroup()?->getUser()?->getFirstName(),
-            mb_substr($visit->getGroup()?->getUser()?->getLastName(), 0, 1),
+            $visit->getGroup()?->Name,
+            $visit->getGroup()?->School->Name,
+            $visit->getGroup()?->User?->FirstName,
+            mb_substr($visit->Group?->User?->LastName, 0, 1),
         );
 
     }
@@ -265,16 +265,16 @@ class Calendar
         $rows = [];
 
         if ($visit->hasGroup()) {
-            $extraRoute = $this->router->generate('visit_overview', ['visit' => $visit->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
+            $extraRoute = $this->router->generate('visit_overview', ['visit' => $visit->id], UrlGeneratorInterface::ABSOLUTE_URL);
             $rows = [
                 ['Besök %s bekräftat', $visit->isConfirmed() ? 'är' : '*INTE*'],
                 [],
-                ['Lärare: %s', $visit->getGroup()?->getUser()?->getFullName()],
-                ['Årskurs: %s', $visit->getGroup()?->getSegment()->value],
-                ['Mobil: %s', $visit->getGroup()?->getUser()?->getMobilInPlusFormat()],
-                ['Mejl: %s', $visit->getGroup()?->getUser()?->getMail()],
-                ['Klass %s med %u elever', $visit->getGroup()?->getName(), $visit->getGroup()?->getNumberStudents()],
-                ['Extra info från läraren: %s', $visit->getGroup()?->getInfo()  ?? '-inget-'],
+                ['Lärare: %s', $visit->getGroup()?->User?->getFullName()],
+                ['Årskurs: %s', $visit->getGroup()?->Segment->value],
+                ['Mobil: %s', $visit->getGroup()?->User?->getMobilInPlusFormat()],
+                ['Mejl: %s', $visit->getGroup()?->User?->Mail],
+                ['Klass %s med %u elever', $visit->Group?->Name, $visit->Group?->NumberStudents],
+                ['Extra info från läraren: %s', $visit->Group?->Info  ?? '-inget-'],
                 [],
                 ['Fler val om besöket: %s', $extraRoute]
             ];
@@ -288,7 +288,7 @@ class Calendar
 
     private function getDateTimesForVisit(Visit $visit): array
     {
-        $start = $visit->getDate()->setTimezone(self::TIMEZONE);
+        $start = $visit->getDateInstance()->setTimezone(self::TIMEZONE);
         $end = clone $start;
 
         [$start, $end, $changeCount] = $this->setStartAndEndTimes($start, $end, $visit->getTime());
@@ -306,14 +306,14 @@ class Calendar
 
     private function getDateTimesForCalendarEvent(CalendarEvent $calendarEvent): array
     {
-        $start = Carbon::create($calendarEvent->getStartDate())->setTimezone(self::TIMEZONE);
+        $start = Carbon::create($calendarEvent->StartDate)->setTimezone(self::TIMEZONE);
         if ($calendarEvent->hasEndDate()) {
-            $end = Carbon::create($calendarEvent->getEndDate())->setTimezone(self::TIMEZONE);
+            $end = Carbon::create($calendarEvent->EndDate)->setTimezone(self::TIMEZONE);
         } else {
             $end = clone $start;
         }
 
-        [$start, $end, $changeCount] = $this->setStartAndEndTimes($start, $end, $calendarEvent->getTime());
+        [$start, $end, $changeCount] = $this->setStartAndEndTimes($start, $end, $calendarEvent->Time);
 
          if ($changeCount === 1) {  // only start given, use default duration
             $end = $start->copy()->add(CarbonInterval::create($this->settings->get('defaults.event_duration')));

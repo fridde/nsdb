@@ -71,13 +71,13 @@ class SameSchoolVoter extends Voter
 
     private function hasRightSchool(User $user, $subject): ?bool
     {
-        $userSchool = $user->getSchool();
+        $userSchool = $user->School;
 
         return match(true){
             $subject instanceof School => $subject->equals($userSchool),
             $subject instanceof User => $subject->hasSameSchoolAs($user),
-            $subject instanceof Visit => $subject->getGroup()?->getSchool()->equals($userSchool),
-            $subject instanceof Group => $subject->getSchool()->equals($userSchool)
+            $subject instanceof Visit => $subject->Group?->School->equals($userSchool),
+            $subject instanceof Group => $subject->School->equals($userSchool)
         };
     }
 

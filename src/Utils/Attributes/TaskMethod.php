@@ -9,7 +9,7 @@ use Attribute;
 class TaskMethod
 {
     public function __construct(
-        private ?string $name = null
+        private readonly ?string $name = null
     )
     {
     }

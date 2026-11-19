@@ -22,7 +22,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class VisitController extends AbstractController
 {
 
-    public function __construct(private RepoContainer $rc)
+    public function __construct(private readonly RepoContainer $rc)
     {
     }
 
@@ -52,18 +52,18 @@ class VisitController extends AbstractController
     #[IsGranted('confirm', subject: 'visit')]
     public function confirmVisit(Visit $visit): Response
     {
-        $visit->setConfirmed(true);
+        $visit->Confirmed = true;
         $this->rc->getEntityManager()->flush();
 
         $response = $this->forward(SchoolPageController::class . '::schoolOverview', [
-            'school' => $visit->getGroup()?->getSchool()
+            'school' => $visit->Group?->School
         ]);
 
         $text =  sprintf(
             "Tack! Besöket på %s med klass %s från %s har blivit bekräftad.",
             $visit->getDateString(),
-            $visit->getGroup()?->getName(),
-            $visit->getGroup()?->getSchool()->getName()
+            $visit->getGroup()?->Name,
+            $visit->getGroup()?->School->Name
         );
 
         $this->addFlash('success', $text);
@@ -82,8 +82,8 @@ class VisitController extends AbstractController
             $notes = $group->getNotes()->toArray();
             $data['notes'] = $group->getNotes()->reverse();
             $data['user_note'] = $data['notes']
-                ->filter(fn(Note $n) => $n->getVisit() === $visit)
-                ->filter(fn(Note $n) => $n->getUser()->getUserIdentifier() === $this->getUser()?->getUserIdentifier())
+                ->filter(fn(Note $n) => $n->Visit === $visit)
+                ->filter(fn(Note $n) => $n->User->getUserIdentifier() === $this->getUser()?->getUserIdentifier())
                 ->first();
         }
 

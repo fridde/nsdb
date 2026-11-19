@@ -14,7 +14,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Serializer\Annotation\Groups;
 
 
 #[ORM\Entity(repositoryClass: UserRepository::class), ORM\Table(name: "users")]
@@ -26,52 +25,54 @@ class User implements UserInterface
     // public array $standardMembers = ['id', 'FirstName', 'LastName', 'Mobil', 'Mail', 'Acronym'];
 
     #[ORM\Id, ORM\Column, ORM\GeneratedValue]
-    protected int $id;
+    public int $id;
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    protected ?string $FirstName;
+    public ?string $FirstName;
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    protected ?string $LastName;
+    public ?string $LastName;
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    protected ?string $Mobil;
+    public ?string $Mobil;
 
     #[ORM\Column(unique: true)]
     #[RunOnChange]
-    protected string $Mail;
+    public string $Mail {
+        set => mb_strtolower(trim($value));
+    }
 
     #[ORM\ManyToOne(inversedBy: "Users")]
-    protected School $School;
+    public private(set) School $School;
 
     #[ORM\Column(type: Types::JSON)]
     protected array $Roles = [];
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    protected ?string $Acronym;
+    public ?string $Acronym;
 
     #[ORM\Column]
     #[RunOnChange]
-    protected bool $Status = true;  // means active
+    public bool $Status = true;  // means active
 
     #[ORM\Column]
     protected \DateTime $Created;
 
-    #[ORM\OneToMany(mappedBy: "User", targetEntity: Group::class)]
+    #[ORM\OneToMany(targetEntity: Group::class, mappedBy: "User")]
     #[ORM\OrderBy(['Name' => 'ASC'])]
     protected Collection $Groups;
 
     #[ORM\ManyToMany(targetEntity: Visit::class, mappedBy: "Colleagues")]
     protected Collection $Visits;
 
-    #[ORM\OneToMany(mappedBy: "User", targetEntity: Note::class)]
+    #[ORM\OneToMany(targetEntity: Note::class, mappedBy: "User")]
     protected Collection $Notes;
 
-    #[ORM\OneToMany(mappedBy: "User", targetEntity: Record::class)]
+    #[ORM\OneToMany(targetEntity: Record::class, mappedBy: "User")]
     protected Collection $Records;
 
     public function __construct()
@@ -86,37 +87,7 @@ class User implements UserInterface
 
     public function __toString(): string
     {
-        return $this->getFullName().' ['. mb_strtoupper($this->getSchoolId()).']';
-    }
-
-    public function getId(): int
-    {
-        return $this->id;
-    }
-
-    public function setId(int $id): void
-    {
-        $this->id = $id;
-    }
-
-    public function getFirstName(): ?string
-    {
-        return $this->FirstName;
-    }
-
-    public function setFirstName(?string $FirstName): void
-    {
-        $this->FirstName = $FirstName;
-    }
-
-    public function getLastName(): ?string
-    {
-        return $this->LastName;
-    }
-
-    public function setLastName(?string $LastName): void
-    {
-        $this->LastName = $LastName;
+        return $this->getFullName() . ' [' . mb_strtoupper($this->getSchoolId()) . ']';
     }
 
     public function getFullName(): string
@@ -126,47 +97,22 @@ class User implements UserInterface
 
     public function getMobilInPlusFormat(): ?string
     {
-        $nr = $this->getMobil();
-        if(empty($nr) || str_starts_with($nr, '+46')){
+        $nr = $this->Mobil;
+        if (empty($nr) || str_starts_with($nr, '+46')) {
             return $nr;
         }
         $nr = ltrim(filter_var($nr, FILTER_SANITIZE_NUMBER_INT), '0');
         return '+46' . str_replace('-', '', $nr);
     }
 
-    public function getMobil(): ?string
-    {
-        return $this->Mobil;
-    }
-
-    public function setMobil(?string $Mobil): void
-    {
-        $this->Mobil = $Mobil;
-    }
-
     public function hasMobil(): bool
     {
-        return !empty($this->getMobil());
-    }
-
-    public function getMail(): ?string
-    {
-        return $this->Mail;
-    }
-
-    public function setMail(?string $Mail): void
-    {
-        $this->Mail = mb_strtolower(trim($Mail));
-    }
-
-    public function getSchool(): School
-    {
-        return $this->School;
+        return !empty($this->Mobil);
     }
 
     public function getSchoolId(): string
     {
-        return $this->getSchool()->getId();
+        return $this->School->id;
     }
 
     #[ConvertToEntityFirst]
@@ -175,9 +121,9 @@ class User implements UserInterface
         $this->School = $School;
     }
 
-    public function hasSameSchoolAs(User $user): bool
+    public function hasSameSchoolAs(self $user): bool
     {
-        return $this->getSchool()->equals($user->getSchool());
+        return $this->School->equals($user->School);
     }
 
     public function addRole(string $role): void
@@ -197,7 +143,7 @@ class User implements UserInterface
 
     public function removeRoles(array $roles): void
     {
-        $this->Roles =  Role::removeRoles($roles, $this->getRoles());
+        $this->Roles = Role::removeRoles($roles, $this->getRoles());
     }
 
     public function getRoles(): array
@@ -219,35 +165,15 @@ class User implements UserInterface
 
     public function isPending(): bool
     {
-        return ! $this->hasAtLeastRole(Role::ACTIVE_USER);
-    }
-
-    public function getAcronym(): ?string
-    {
-        return $this->Acronym;
-    }
-
-    public function setAcronym(?string $Acronym): void
-    {
-        $this->Acronym = $Acronym;
+        return !$this->hasAtLeastRole(Role::ACTIVE_USER);
     }
 
     public function getFilteredAcronym(): ?string
     {
-        if(str_contains($this->Acronym, ':')){
+        if (str_contains($this->Acronym, ':')) {
             return explode(':', $this->Acronym)[1];
         }
         return $this->Acronym;
-    }
-
-    public function getStatus(): bool
-    {
-        return $this->Status;
-    }
-
-    public function setStatus(int|bool $Status): void
-    {
-        $this->Status = (bool)$Status;
     }
 
     public function isActive(): bool
@@ -277,10 +203,10 @@ class User implements UserInterface
 
     public function getSegment(): ?Segment
     {
-        /** @var Group $group  */
+        /** @var Group $group */
         $group = $this->getGroups()->first();
 
-        return $group?->getSegment();
+        return $group?->Segment;
     }
 
     public function setCreated(\DateTime $Created): void
@@ -313,7 +239,7 @@ class User implements UserInterface
 
     public function nextVisitIsBefore(Carbon $date): bool
     {
-        return $this->getNextVisit()?->getDate()->lt($date) ?? false;
+        return $this->getNextVisit()?->getDateInstance()->lt($date) ?? false;
     }
 
     public function getAllVisits(): ExtendedCollection
@@ -328,12 +254,12 @@ class User implements UserInterface
         return $this->getGroups()
             ->map(fn(Group $g) => $g->getFutureVisits())
             ->collapse()
-            ->sortByFunction(fn(Visit $v1, Visit $v2) => $v1->getDate()->lt($v2->getDate()) ? -1 : 1);
+            ->sortByFunction(fn(Visit $v1, Visit $v2) => $v1->getDateInstance()->lt($v2->getDateInstance()) ? -1 : 1);
     }
 
     public function getFutureVisitsUntil(Carbon $until): ExtendedCollection
     {
-        return $this->getFutureVisits()->filter(fn(Visit $v) => $v->getDate()->lte($until));
+        return $this->getFutureVisits()->filter(fn(Visit $v) => $v->getDateInstance()->lte($until));
     }
 
     public function getUnconfirmedFutureVisitsUntil(Carbon $until): ExtendedCollection
@@ -343,17 +269,17 @@ class User implements UserInterface
 
     /** Code below is necessary to implement \Symfony\Component\Security\Core\User\UserInterface
      *||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-      vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+     * vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
      */
 
     public function getUserIdentifier(): string
     {
-        return $this->getMail();
+        return $this->Mail;
     }
 
     public function getUsername(): ?string
     {
-        return $this->getMail();
+        return $this->Mail;
     }
 
     public function getPassword(): ?string
@@ -369,7 +295,6 @@ class User implements UserInterface
     public function eraseCredentials(): void
     {
     }
-
 
 
 }

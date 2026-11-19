@@ -19,7 +19,7 @@ class SchoolRepository extends EntityRepository
 
     public function getActiveSchoolsByVisitOrder(): ExtendedCollection
     {
-        $sortFunction = fn(School $s1, School $s2) => $s1->getVisitOrder() - $s2->getVisitOrder();
+        $sortFunction = fn(School $s1, School $s2) => $s1->VisitOrder - $s2->VisitOrder;
 
         return $this->getActiveSchools()->sortByFunction($sortFunction);
     }

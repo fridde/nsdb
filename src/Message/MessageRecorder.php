@@ -21,11 +21,11 @@ class MessageRecorder
     private Carbon $oneYearAgo;
 
     public function __construct(
-        private RepoContainer          $rc,
-        private EntityManagerInterface $em,
-        private Filesystem             $fs,
-        private Security               $security,
-        private MD                     $md
+        private readonly RepoContainer          $rc,
+        private readonly EntityManagerInterface $em,
+        private readonly Filesystem             $fs,
+        private readonly Security               $security,
+        private readonly MD                     $md
     )
     {
         $this->records = new ExtendedCollection();
@@ -60,7 +60,7 @@ class MessageRecorder
         $user = $this->security->getUser();
         $records = $this->loadTempRecords($token);
         ExtendedCollection::create($records)
-            ->walk(fn(Record $r) => $r->setUser($user))
+            ->walk(fn(Record $r) => $r->User = $user)
             ->walk(fn(Record $r) => $this->em->persist($r));
         $this->em->flush();
     }
@@ -79,9 +79,9 @@ class MessageRecorder
     public function addAsTempRecord(User $user, string $subject, ?array $extraInfo): void
     {
         $record = new Record('message_sent');
-        $record->setCreated(Carbon::today());
+        $record->Created = Carbon::today();
         $record->addToContent('subject', $subject);
-        $record->addToContent('user', $user->getId());
+        $record->addToContent('user', $user->id);
         $extra = $this->serializeExtraInfo($extraInfo);
         if ($extra !== null) {
             $record->addToContent(MD::getVarNameForExtraInfo($subject), $extra);
@@ -96,7 +96,7 @@ class MessageRecorder
             return null;
         }
         return ExtendedCollection::create($extraInfo)
-            ->map(fn(Visit $v) => $v->getId())
+            ->map(fn(Visit $v) => $v->id)
             ->getValues();
     }
 
@@ -111,7 +111,7 @@ class MessageRecorder
 
         return $this->getMessageRecords()
             ->filter(fn(Record $r) => $r->hasInContent('subject', $subject))
-            ->filter(fn(Record $r) => $r->getCreated()->gt($annoyanceImmunityAfter))
+            ->filter(fn(Record $r) => $r->Created->gt($annoyanceImmunityAfter))
             ->map(fn(Record $r) => $r->getFromContent('user'));
     }
 
@@ -119,7 +119,7 @@ class MessageRecorder
     {
         $after ??= Carbon::create('1900-01-01');
 
-        $content = ['subject' => $subject, 'user' => $user->getId()];
+        $content = ['subject' => $subject, 'user' => $user->id];
 
         return $this->getMessageRecords()->filter(
             fn(Record $r) => $r->hasInContent($content) && $r->wasCreatedAfter($after)
@@ -155,6 +155,6 @@ class MessageRecorder
             ->collapse()->unique();
 
         return $user->getFutureVisits()
-            ->filter(fn(Visit $v) => $notifiedVisitIds->doesNotContain($v->getId()));
+            ->filter(fn(Visit $v) => $notifiedVisitIds->doesNotContain($v->id));
     }
 }

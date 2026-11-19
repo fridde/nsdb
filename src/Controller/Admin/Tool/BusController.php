@@ -172,8 +172,8 @@ class BusController extends AbstractController
         $locations = $this->repo->getLocationRepo()->getActiveLocations();
         $schools = $this->repo->getSchoolRepo()->getActiveSchools();
 
-        return $locations->map(fn(Location $l) => ['location:' . $l->getId() => $l->getName()])->attach(
-            $schools->map(fn(School $s) => ['school:' . $s->getId() => $s->getName()])
+        return $locations->map(fn(Location $l) => ['location:' . $l->id => $l->Name])->attach(
+            $schools->map(fn(School $s) => ['school:' . $s->id => $s->Name])
         )->collapse();
     }
 

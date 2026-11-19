@@ -55,7 +55,7 @@ class ToolController extends DashboardController
         // TODO: Allow to filter for start-year. You don't want the current groups to appear here
         $topics = $this->rc->getTopicRepo()->getActiveTopics();
         if($topic !== null) {
-            $segment = $topic->getSegment();
+            $segment = $topic->Segment;
             assert($segment instanceof Segment);
 
             if ($startyear !== null) {
@@ -73,7 +73,7 @@ class ToolController extends DashboardController
             foreach ($visits as $visit) {
                 /** @var Visit $visit */
                 if ($visit->hasGroup()) {
-                    $visitsForGroups[$visit->getGroup()?->getId()] = $visit;
+                    $visitsForGroups[$visit->getGroup()?->id] = $visit;
                 } else {
                     $orphanedVisits[] = $visit;
                 }
@@ -83,8 +83,8 @@ class ToolController extends DashboardController
             $chosenVisits = [];
             foreach ($groups as $group) {
                 /** @var Group $group */
-                $visit = $visitsForGroups[$group->getId()] ?? null;
-                $chosenVisits[] = [$group->getId(), $visit?->getId()];
+                $visit = $visitsForGroups[$group->id] ?? null;
+                $chosenVisits[] = [$group->id, $visit?->id];
             }
 
             $visitColors = $this->calculateColorIndexForVisits($visits);
@@ -122,10 +122,10 @@ class ToolController extends DashboardController
         $visits = $this->rc->getVisitRepo()->getActiveVisitsAfter($monday);
         foreach ($visits as $visit) {
             /** @var Visit $visit */
-            foreach ($visit->getColleagues() as $user) {
+            foreach ($visit->Colleagues as $user) {
                 /** @var User $user */
-                $key = $visit->getDateString() . '_' . $user->getId();
-                $data['existing_visits'][$key] = $visit->getTopic()->getSymbol() . '_1';  // we can't know which one of the colleagues will be a bystander
+                $key = $visit->getDateString() . '_' . $user->id;
+                $data['existing_visits'][$key] = $visit->Topic->Symbol . '_1';  // we can't know which one of the colleagues will be a bystander
             }
         }
 
@@ -145,9 +145,10 @@ class ToolController extends DashboardController
 
     #[Route('/admin/import-dates', name: 'tools_batch_import_dates')]
     #[Template('admin/tools/batch_import_dates.html.twig')]
-    public function batchImportCalendarDates()
+    public function batchImportCalendarDates(): array
     {
-
+        // TODO: Implement this method
+        return [];
     }
 
     #[Route('/admin/order-bus', name: 'tools_order_bus')]
@@ -195,7 +196,7 @@ class ToolController extends DashboardController
         foreach (Segment::cases() as $segment) {
             $filteredUsers = $users->filter(fn(User $u) => $u->hasActiveGroupInSegment($segment));
             if ($filteredUsers->isNotEmpty()) {
-                $usersBySegment[$segment->value] = $filteredUsers->map(fn(User $u) => $u->getMail());
+                $usersBySegment[$segment->value] = $filteredUsers->map(fn(User $u) => $u->Mail);
             }
         }
         $data['segment_labels'] = Segment::getLabels();
@@ -252,7 +253,7 @@ class ToolController extends DashboardController
             /** @var School $school */
             foreach ($years as $segmentValue => $year) {
                 $segment = Segment::from($segmentValue);
-                $data['all_groups'][$segmentValue][$school->getId()] = $school->getActiveGroupsBySegmentAndYear($segment, $year)->count();
+                $data['all_groups'][$segmentValue][$school->id] = $school->getActiveGroupsBySegmentAndYear($segment, $year)->count();
             }
         }
 
@@ -275,14 +276,14 @@ class ToolController extends DashboardController
             $groups = $this->rc->getGroupRepo()->isActive()->getMatching();
             $entities = $groups->sortByFunction(function (Group $g1, Group $g2) {
                 // see elvis-operator and spaceship operator
-                return $g1->getStartYear() <=> $g2->getStartYear()
-                    ?: $g1->getSegment()?->getOrder() <=> $g2->getSegment()?->getOrder()
-                        ?: $g1->getSchool()->getId() <=> $g2->getSchool()->getId()
-                            ?: $g1->getName() <=> $g2->getName();
+                return $g1->StartYear <=> $g2->StartYear
+                    ?: $g1->Segment?->getOrder() <=> $g2->Segment?->getOrder()
+                        ?: $g1->School->id <=> $g2->School->id
+                            ?: $g1->Name <=> $g2->Name;
             });
 
 
-            $data['years'] = $entities->map(fn(Group $g) => $g->getStartYear())
+            $data['years'] = $entities->map(fn(Group $g) => $g->StartYear)
                 ->unique()
                 ->sortByFunction(fn(int $y1, int $y2) => $y1 <=> $y2)
                 ->toArray();
@@ -309,6 +310,13 @@ class ToolController extends DashboardController
         return [];
     }
 
+    #[Route('/admin/convert-visual-calendar', name: 'tools_convert_visual_calendar')]
+    #[Template('admin/tools/convert_visual_calendar.html.twig')]
+    public function message(): array
+    {
+        return [];
+    }
+
     #[Route('/admin/extra-settings', name: 'tools_extra_settings')]
     #[Template('admin/tools/extra_settings.html.twig')]
     public function editExtraSettings(Settings $settings): array
@@ -318,7 +326,7 @@ class ToolController extends DashboardController
         $data['users_with_access_to_multiple_schools'] = $settings->get('users_with_access_to_multiple_schools') ?? [];
         $data['users'] = $this->rc->getUserRepo()
             ->isActive()->getMatching()
-            ->withKey(fn(User $u) => $u->getId());
+            ->withKey(fn(User $u) => $u->id);
         $data['schools'] = $this->rc->getSchoolRepo()->getActiveSchools();
 
         return $data;
@@ -355,9 +363,9 @@ class ToolController extends DashboardController
         $r = [];
         foreach ($visits as $visit) {
             /** @var Visit $visit */
-            $date = $visit->getDate();
+            $date = $visit->getDateInstance();
             $weekIsOdd = $date->isoWeek % 2 === 0 ? 0 : 1;
-            $r[$visit->getId()] = $date->dayOfWeekIso + ($weekIsOdd * 5) - 1;
+            $r[$visit->id] = $date->dayOfWeekIso + ($weekIsOdd * 5) - 1;
         }
         return $r;
     }
@@ -367,7 +375,7 @@ class ToolController extends DashboardController
         $r = [];
         foreach ($groups as $group) {
             /** @var Group $group */
-            $r[$group->getId()] = $group->getSchool()->getVisitOrder() % 10;
+            $r[$group->id] = $group->School->VisitOrder % 10;
         }
 
         return $r;

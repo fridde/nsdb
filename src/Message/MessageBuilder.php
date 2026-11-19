@@ -20,11 +20,11 @@ class MessageBuilder
     private ExtendedCollection $extraInfo;
 
     public function __construct(
-        private RepoContainer   $rc,
-        private Settings        $settings,
-        private Environment     $twig,
-        private MessageRecorder $mr,
-        private MD              $md
+        private readonly RepoContainer   $rc,
+        private readonly Settings        $settings,
+        private readonly Environment     $twig,
+        private readonly MessageRecorder $mr,
+        private readonly MD              $md
     )
     {
         $this->usersWithFutureVisits = new ExtendedCollection();
@@ -53,7 +53,7 @@ class MessageBuilder
             ->filter(fn(User $u) => $u->getUnconfirmedFutureVisitsUntil($visitUntil)->isNotEmpty());
 
         $extra = $users
-            ->withKey(fn(User $u) => $u->getId())
+            ->withKey(fn(User $u) => $u->id)
             ->map(fn(User $u) => $u->getUnconfirmedFutureVisitsUntil($visitUntil));
 
         $this->extraInfo->set($type, $extra);
@@ -85,7 +85,7 @@ class MessageBuilder
             ->filter(fn(User $u) => !$this->mr->userGotMessageAfter($u, $subject, $oneYearAgo));
 
         $extra = $users
-            ->withKey(fn(User $u) => $u->getId())
+            ->withKey(fn(User $u) => $u->id)
             ->map(fn(User $u) => $u->getFutureVisits());
 
         $this->extraInfo->set($subject, $extra);
@@ -102,7 +102,7 @@ class MessageBuilder
             ->filter(fn(User $u) => $this->mr->userHasUnnotifiedFutureVisit($u));
 
         $extra = $users
-            ->withKey(fn(User $u) => $u->getId())
+            ->withKey(fn(User $u) => $u->id)
             ->map(fn(User $u) => $this->mr->getUnnotifiedFutureVisits($u));
 
         $this->extraInfo->set($subject, $extra);
@@ -129,7 +129,7 @@ class MessageBuilder
     {
         $annoyedUserIds = $this->mr->getAnnoyedUserIds($subject);
         return $users
-            ->filter(fn(User $u) => $annoyedUserIds->doesNotContain($u->getId()));
+            ->filter(fn(User $u) => $annoyedUserIds->doesNotContain($u->id));
     }
 
     private function createEMail(User $user, string $subject): Email
@@ -146,7 +146,7 @@ class MessageBuilder
         }
         $mail = new Email();
         $mail->from($this->settings->get('addresses.admin'))
-            ->to($user->getMail())
+            ->to($user->Mail)
             ->subject($subjectText)
             ->html($this->twig->render($template, $vars));
 
@@ -155,7 +155,7 @@ class MessageBuilder
 
     private function getExtraInfo(User $u, string $subject): ?array
     {
-        $value = $this->extraInfo->get($subject)?->get($u->getId());
+        $value = $this->extraInfo->get($subject)?->get($u->id);
         if($value instanceof ExtendedCollection){
             return $value->toArray();
         }

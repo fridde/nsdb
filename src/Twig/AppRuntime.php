@@ -14,8 +14,8 @@ class AppRuntime implements RuntimeExtensionInterface
 {
 
     public function __construct(
-        private AuthenticationUtils $auth,
-        private Settings $settings
+        private readonly AuthenticationUtils $auth,
+        private readonly Settings            $settings
     )
     {
     }

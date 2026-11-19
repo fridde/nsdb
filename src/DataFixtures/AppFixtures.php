@@ -108,7 +108,7 @@ class AppFixtures extends Fixture
     private function createCalendarEvent(array $row): CalendarEvent
     {
         $c = new CalendarEvent();
-        $c->setLocation($row['_Location']);
+        $c->Location = $row['_Location'];
 
         return $c;
     }

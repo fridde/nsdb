@@ -112,7 +112,7 @@ class RegisterController extends AbstractController
 
         $email = new Email()
             ->from('info@sigtunanaturskola.se')
-            ->to($user->getMail())
+            ->to($user->Mail)
             ->subject('Din inloggning till Naturskolans besöksportal')
             ->html($this->twig->render("mail/login_link.html.twig", ['user' => $user, 'url' => $url]));
         ;

@@ -1,0 +1,16 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block page_title 'Meddelande' %}
+
+{% block admin_page_content %}
+
+    <div class="container-md mt-3">
+        <div class="mb-3">
+            <label for="message-textarea" class="form-label">Meddelande</label>
+            <textarea id="message-textarea" class="form-control" rows="10"></textarea>
+        </div>
+        <button type="button" id="message-send-button" class="btn btn-primary">
+            <i class="fas fa-paper-plane"></i> Send
+        </button>
+    </div>
+{% endblock %}

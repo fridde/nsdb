@@ -19,40 +19,40 @@ class Group
     //public array $standardMembers = ['id', 'Name', 'Segment', 'StartYear', 'NumberStudents', 'Info'];
 
     #[ORM\Id, ORM\Column, ORM\GeneratedValue]
-    protected int $id;
+    public int $id;
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    protected ?string $Name;
+    public ?string $Name;
 
     #[ORM\ManyToOne(inversedBy: "Groups")]
     #[RunOnChange(isAssociative: true)]
-    protected ?User $User;
+    public protected(set) ?User $User;
 
     #[ORM\ManyToOne(inversedBy: "Groups")]
-    protected School $School;
+    public protected(set) School $School;
 
     #[ORM\Column(nullable: true, enumType: Segment::class)]
-    protected ?Segment $Segment;
+    public ?Segment $Segment;
 
     #[ORM\Column(type: Types::SMALLINT, nullable: true)]
-    protected ?int $StartYear;
+    public ?int $StartYear;
 
     #[ORM\Column(type: Types::SMALLINT, nullable: true)]
     #[RunOnChange]
-    protected ?int $NumberStudents;
+    public ?int $NumberStudents;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[RunOnChange]
-    protected ?string $Info;
+    public ?string $Info;
 
     #[ORM\Column]
     #[RunOnChange]
-    protected bool $Status = true;
+    public bool $Status = true;
 
-    #[ORM\OneToMany(mappedBy: "Group", targetEntity: Visit::class)]
+    #[ORM\OneToMany(targetEntity: Visit::class, mappedBy: "Group")]
     #[ORM\OrderBy(['Date' => 'ASC'])]
-    protected Collection $Visits;
+    public Collection $Visits;
 
     public function __construct()
     {
@@ -61,40 +61,13 @@ class Group
 
     public function __toString(): string
     {
-        $s = '[' . mb_strtoupper($this->getSchool()->getId()) . ':';
-        $s .= $this->getSegment()->value . '] ' . $this->getName();
+        $s = '[' . mb_strtoupper($this->School->id) . ':';
+        $s .= $this->Segment->value . '] ' . $this->Name;
         $s .= $this->isActive() ? '' : ' (inaktiv)';
 
         return $s;
     }
 
-
-    public function getId(): int
-    {
-        return $this->id;
-    }
-
-    public function setId(int $id): void
-    {
-        $this->id = $id;
-    }
-
-
-    public function getName(): ?string
-    {
-        return $this->Name;
-    }
-
-
-    public function setName(?string $Name): void
-    {
-        $this->Name = $Name;
-    }
-
-    public function getUser(): ?User
-    {
-        return $this->User;
-    }
 
     #[ConvertToEntityFirst]
     public function setUser(?User $User = null): void
@@ -104,14 +77,8 @@ class Group
 
     public function hasUser(): bool
     {
-        return $this->getUser() !== null;
+        return $this->User !== null;
     }
-
-    public function getSchool(): School
-    {
-        return $this->School;
-    }
-
 
     #[ConvertToEntityFirst]
     public function setSchool(School $School): void
@@ -119,19 +86,9 @@ class Group
         $this->School = $School;
     }
 
-    public function getSegment(): ?Segment
-    {
-        return $this->Segment;
-    }
-
-    public function setSegment(?Segment $Segment): void
-    {
-        $this->Segment = $Segment;
-    }
-
     public function isSegment(Segment $segment): bool
     {
-        return $this->getSegment() === $segment;
+        return $this->Segment === $segment;
     }
 
     public function getSegmentString(): string
@@ -144,39 +101,9 @@ class Group
         $this->Segment = Segment::from($SegmentString);
     }
 
-    public function getStartYear(): ?int
-    {
-        return $this->StartYear;
-    }
-
-    public function setStartYear(?int $StartYear): void
-    {
-        $this->StartYear = $StartYear;
-    }
-
     public function hasStartYear(int $StartYear): bool
     {
-        return $this->getStartYear() === $StartYear;
-    }
-
-    public function getNumberStudents(): ?int
-    {
-        return $this->NumberStudents;
-    }
-
-    public function setNumberStudents(?int $NumberStudents): void
-    {
-        $this->NumberStudents = $NumberStudents;
-    }
-
-    public function getInfo(): ?string
-    {
-        return $this->Info;
-    }
-
-    public function setInfo(?string $Info): void
-    {
-        $this->Info = $Info;
+        return $this->StartYear === $StartYear;
     }
 
     /**
@@ -197,17 +124,7 @@ class Group
 
     public function isActive(): bool
     {
-        return $this->getStatus();
-    }
-
-    public function getStatus(): bool
-    {
         return $this->Status;
-    }
-
-    public function setStatus(bool $Status): void
-    {
-        $this->Status = $Status;
     }
 
     public function getLabel(): string
@@ -228,7 +145,7 @@ class Group
     public function getNotes(): ExtendedCollection
     {
         return $this->getVisits()
-            ->map(fn(Visit $v) => $v->getNotes())
+            ->map(fn(Visit $v) => $v->Notes)
             ->collapse();
     }
 

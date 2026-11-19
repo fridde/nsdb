@@ -33,6 +33,7 @@ class DashboardController extends AbstractDashboardController
             ['Arbetsfördelning', 'user-clock', 'tools_schedule_colleagues'],
 //            ['Bekräfta buss', 'tasks', 'tools_confirm_bus_orders'],
             ['Fördela besöksdatum', 'network-wired', 'tools_distribute_visits'],
+            ['Läs in pluppkalendern','book-open','tools_convert_visual_calendar'],
             ['Satsvis redigering', 'layer-group', 'tools_batch_edit'],
             ['Lägg till grupper', 'plus-square', 'tools_add_groups'],
             ['Planera nästa termin', 'calendar-week', 'tools_plan_year'],
@@ -112,7 +113,7 @@ class DashboardController extends AbstractDashboardController
         $schoolRepo = $this->rc->getSchoolRepo();
 
         return $schoolRepo->getActiveSchools()
-            ->map(fn(School $s) => MenuItem::linkToRoute($s->getName(), '', 'school_overview', ['school' => $s->getId()]))
+            ->map(fn(School $s) => MenuItem::linkToRoute($s->Name, '', 'school_overview', ['school' => $s->id]))
             ->toArray();
     }
 

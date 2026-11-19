@@ -12,61 +12,39 @@ use Doctrine\ORM\Mapping as ORM;
 class Record
 {
     #[ORM\Id, ORM\Column, ORM\GeneratedValue]
-    protected int $id;
+    public protected(set) int $id;
 
     #[ORM\Column]
-    protected string $Type;
+    public string $Type;
 
     #[ORM\Column(type: Types::JSON)]
-    protected array $Content = [];
+    public array $Content = [];
 
     #[ORM\Column]
-    protected DateTime $Created;
+    public DateTime $Created;
 
     #[ORM\ManyToOne(inversedBy: "Records")]
-    protected ?User $User = null;
+    public ?User $User = null;
 
     public function __construct(?string $type = null)
     {
         if(null !== $type){
-            $this->setType($type);
+            $this->Type = $type;
         }
         $this->Created = Carbon::now();
     }
 
-    public function getId(): int
-    {
-        return $this->id;
-    }
-
-    public function getType(): string
-    {
-        return $this->Type;
-    }
 
     public function isType(string $type): bool
     {
-        return $this->getType() === $type;
+        return $this->Type === $type;
     }
 
-    public function setType(string $Type): void
-    {
-        $this->Type = $Type;
-    }
 
-    public function getContent(): array
-    {
-        return $this->Content;
-    }
 
     public function getFromContent(string $key)
     {
-        return $this->getContent()[$key] ?? null;
-    }
-
-    public function setContent(array $Content): void
-    {
-        $this->Content = $Content;
+        return $this->Content[$key] ?? null;
     }
 
     public function hasInContent(...$args): bool
@@ -74,74 +52,46 @@ class Record
         $args = match(count($args)) {
             1 => $args[0],
             2 => [$args[0] => $args[1]],
-            default => null
+            default => throw new \InvalidArgumentException('This method accepts either 1 or 2 arguments')
         };
-        if($args === null){
-            throw new \InvalidArgumentException('This method accepts either 1 or 2 arguments');
-        }
 
-        foreach($args as $field => $val){
-            if($this->getContent()[$field] !== $val){
-                return false;
-            }
+        if (array_any($args, fn($val, $field) => $this->Content[$field] !== $val)) {
+            return false;
         }
         return true;
     }
 
     public function addToContent(string $key, $value): void
     {
-        $content = $this->getContent();
-        $content[$key] = $value;
-        $this->setContent($content);
-    }
-
-    public function getCreated(): DateTime|Carbon
-    {
-        return $this->Created;
-    }
-
-
-    public function setCreated(DateTime|Carbon $Created): void
-    {
-        $this->Created = $Created;
+        $this->Content[$key] = $value;
     }
 
     public function wasCreatedAfter(Carbon $date): bool
     {
-        return $this->getCreated()->gt($date);
-    }
-
-    public function setUser(?User $user = null): void
-    {
-        $this->User = $user;
-    }
-
-    public function getUser(): ?User
-    {
-        return $this->User;
+        return $this->Created->gt($date);
     }
 
     public function hasUser(): bool
     {
-        return $this->getUser() !== null;
+        return $this->User !== null;
     }
 
     public function __serialize(): array
     {
         return [
-            'Type' => $this->getType(),
-            'Content' => $this->getContent(),
-            'Created' => $this->getCreated()->toIso8601String(),
-            'User' => serialize($this->getUser())
+            'Type' => $this->Type,
+            'Content' => $this->Content,
+            'Created' => $this->Created->toIso8601String(),
+            'User' => serialize($this->User)
         ];
     }
 
     public function __unserialize(array $data): void
     {
-        $this->setType($data['Type']);
-        $this->setContent($data['Content']);
-        $this->setCreated(Carbon::create($data['Created']));
-        $this->setUser(unserialize($data['User'], ['allowed_classes' => [User::class]]));
+        $this->Type = $data['Type'];
+        $this->Content = $data['Content'];
+        $this->Created = Carbon::create($data['Created']);
+        $this->User = unserialize($data['User'], ['allowed_classes' => [User::class]]);
     }
 
 }

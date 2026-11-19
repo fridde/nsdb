@@ -33,7 +33,7 @@ class IndexController extends AbstractController
                 //forward(DashboardController::class . '::index');
             }
             return $this->forward(SchoolPageController::class . '::schoolOverview',
-                ['school' => $user->getSchool()]
+                ['school' => $user->School]
             );
         }
 

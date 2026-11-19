@@ -14,7 +14,7 @@ class EntityObserver
 {
     private array $pendingRecords = [];
 
-    public function __construct(private RepoContainer $rc, public LoggerInterface $logger)
+    public function __construct(private readonly RepoContainer $rc, public LoggerInterface $logger)
     {
     }
 
@@ -45,7 +45,7 @@ class EntityObserver
             $record->addToContent('old_value', $oldValue);
         }
         if ($user instanceof User) {
-            $record->setUser($user);
+            $record->User = $user;
         }
         return $record;
     }

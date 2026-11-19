@@ -79,7 +79,7 @@ class AdminApiController extends AbstractController
         $user = new User();
         $this->dataApiController->updateSingleEntity($user, $userData);
 
-        if($this->rc->getUserRepo()->findOneByMail($user->getMail()) instanceof User){
+        if($this->rc->getUserRepo()->findOneByMail($user->Mail) instanceof User){
             throw new AlreadySubmittedException('A user with this mail address already exists.');
         }
         $this->em->flush();
@@ -182,7 +182,7 @@ class AdminApiController extends AbstractController
         $direction = $this->request->getPayload()->getString('direction');
         $confirmed = $direction === 'confirm';
 
-        $visit->setBusStatus($confirmed);
+        $visit->BusStatus = $confirmed;
         $this->em->flush();
 
         return new JsonResponse(['success' => true]);
@@ -223,7 +223,7 @@ class AdminApiController extends AbstractController
         foreach ($visits as $letter => $dates) {
             $topic = $this->rc->getTopicRepo()->getTopicBySymbol($letter);
             assert($topic instanceof Topic);
-            $cpg = $topic->getColleaguesPerGroup() ?? 1.0;
+            $cpg = $topic->ColleaguesPerGroup ?? 1.0;
 
             foreach ($dates as $date => $colleagues) {
                 [$assignedColleagues, $bystanders] = $colleagues;
@@ -237,7 +237,7 @@ class AdminApiController extends AbstractController
                 foreach (range(1, $nrOfVisitsThisDay) as $i) {
                     $visit = new Visit();
                     $visit->setDateString($date);
-                    $visit->setTopic($topic);
+                    $visit->Topic = $topic;
                     foreach ($combinedColleagues as $userId) {
                         $user = $this->rc->getUserRepo()->find($userId);
                         assert($user instanceof User);
@@ -314,10 +314,10 @@ class AdminApiController extends AbstractController
             foreach (range(0, $groupCount - 1) as $i) {
                 $group = new Group();
                 $name = $namePrefix . ($groupCount === 1 ? ':orna' : $letters[$i]);
-                $group->setName($name);
-                $group->setSchool($school);
-                $group->setSegment(Segment::from($segment));
-                $group->setStartYear($startYear);
+                $group->Name = $name;
+                $group->School = $school;
+                $group->Segment = Segment::from($segment);
+                $group->StartYear = $startYear;
                 $this->rc->getEntityManager()->persist($group);
                 $total++;
             }
@@ -339,7 +339,7 @@ class AdminApiController extends AbstractController
 
             $group = $this->rc->getGroupRepo()->find($id);
             /** @var Group $group  */
-            $group->setName($newName);
+            $group->Name = $newName;
             $this->rc->getEntityManager()->persist($group);
         }
         $this->rc->getEntityManager()->flush();
@@ -352,10 +352,10 @@ class AdminApiController extends AbstractController
     public function saveMultiAccessUser(User $user): JsonResponse
     {
         $key = 'users_with_access_to_multiple_schools';
-        $schools = array_filter(explode(',', $this->request->getPayload()->all('schools') ?? ''));
+        $schools = array_filter(explode(',', $this->request->getPayload()->getString('schools') ?? ''));
         $users = $this->settings->get($key);
 
-        $users[$user->getId()] = $schools;
+        $users[$user->id] = $schools;
         $this->settings->save($key, array_filter($users));
 
         return new JsonResponse(['success' => true]);
@@ -436,13 +436,13 @@ class AdminApiController extends AbstractController
     {
         $approvalUrl = $this->generateUrl(
             'school_overview',
-            ['school' => $user->getSchool()->getId()],
+            ['school' => $user->School->id],
             UrlGeneratorInterface::ABSOLUTE_URL
         );
 
         $checkUrl = $this->generateUrl(
             'tools_lookup_profile',
-            ['mail' => $user->getMail()],
+            ['mail' => $user->Mail],
             UrlGeneratorInterface::ABSOLUTE_URL
         );
 
@@ -450,7 +450,7 @@ class AdminApiController extends AbstractController
 
         $options = (new SlackOptions())
             ->block((new SlackSectionBlock())
-                ->text($user->getFullName() . ' ('. $user->getMail() . ') ansöker om behörighet för ' . $user->getSchool()->getName())
+                ->text($user->getFullName() . ' ('. $user->Mail . ') ansöker om behörighet för ' . $user->School->Name)
             )
             ->block(new SlackDividerBlock())
             ->block((new SlackSectionBlock())->text('Kontrollera detta via' . $checkUrl))

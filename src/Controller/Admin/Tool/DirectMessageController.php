@@ -15,7 +15,7 @@ class DirectMessageController extends AbstractController
 {
     public const BASE_URL = 'https://teams.microsoft.com/l/chat/0/0?';
 
-    public function __construct(private RepoContainer $rc)
+    public function __construct(private readonly RepoContainer $rc)
     {
     }
 
@@ -45,13 +45,13 @@ class DirectMessageController extends AbstractController
     {
         $visits = $this->rc->getVisitRepo()->getSiblingVisits($visit);
         $data['addresses'] = $visits
-            ->map(fn(Visit $v) => $v->getGroup()?->getUser()?->getMail())
+            ->map(fn(Visit $v) => $v->getGroup()?->User?->Mail)
             ->unique()
             ->toArray();
 
         $data['visits'] = $visits;
-        $data['dates'] = $visits->map(fn(Visit $v) => $v->getDate())->unique();
-        $data['topic'] = $visit->getTopic();
+        $data['dates'] = $visits->map(fn(Visit $v) => $v->Date)->unique();
+        $data['topic'] = $visit->Topic;
 
         return $data;
 

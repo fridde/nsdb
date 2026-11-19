@@ -67,9 +67,9 @@ class VisitRepository extends EntityRepository
     {
         $sortFunction = function(Visit $v1, Visit $v2){
             if ($v1->getDateString() === $v2->getDateString()) {
-                return $v1->getTopic()->getId() - $v2->getTopic()->getId();
+                return $v1->Topic->id - $v2->Topic->id;
             }
-            return $v1->getDate()->lt($v2->getDate()) ? -1 : 1;
+            return $v1->getDateInstance()->lt($v2->getDateInstance()) ? -1 : 1;
         };
 
         return $this
@@ -90,12 +90,12 @@ class VisitRepository extends EntityRepository
 
         $visits = $this
             ->isActive()
-            ->hasTopic($visit->getTopic())
+            ->hasTopic($visit->Topic)
             ->afterToday()
             ->getMatching();
 
         return $visits
-            ->filter(fn(Visit $v) => $v->getGroup()?->getSchool() === $group->getSchool());
+            ->filter(fn(Visit $v) => $v->getGroup()?->School->equals($group->School));
 
     }
 

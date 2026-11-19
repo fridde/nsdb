@@ -29,7 +29,7 @@ class AuthenticationUtils
 
     public function createCookieWithAuthKey(User $user, ?Carbon $expDate = null): Cookie
     {
-        $key = $this->akm->createKeyFromValues(Key::TYPE_COOKIE, $user->getId());
+        $key = $this->akm->createKeyFromValues(Key::TYPE_COOKIE, $user->id);
 
         return Cookie::create('key')
             ->withValue($this->akm->createCodeStringForKey($key))
@@ -40,7 +40,7 @@ class AuthenticationUtils
 
     public function createKeyStringForUser(User $user, string $type = Key::TYPE_URL): string
     {
-        $key = $this->akm->createKeyFromValues($type, $user->getId());
+        $key = $this->akm->createKeyFromValues($type, $user->id);
 
         return $this->akm->createCodeStringForKey($key);
     }

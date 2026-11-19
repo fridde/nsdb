@@ -12,22 +12,22 @@ use Doctrine\ORM\Mapping as ORM;
 class Location
 {
     #[ORM\Id, ORM\Column, ORM\GeneratedValue]
-    protected int $id;
+    public int $id;
 
     #[ORM\Column]
-    protected string $Name;
+    public string $Name;
 
     #[ORM\Column(nullable: true)]
-    protected ?string $Coordinates;
+    public ?string $Coordinates;
 
     #[ORM\Column(nullable: true)]
-    protected ?string $Description;
+    public ?string $Description;
 
     #[ORM\Column]
-    protected bool $Status = true;
+    public bool $Status = true;
 
 
-    #[ORM\OneToMany(mappedBy: "Location", targetEntity: Topic::class)]
+    #[ORM\OneToMany(targetEntity: Topic::class, mappedBy: "Location")]
     protected Collection $Topics;
 
 
@@ -38,67 +38,12 @@ class Location
 
     public function __toString(): string
     {
-        return $this->getName();
-    }
-
-    public function getId(): int
-    {
-        return $this->id;
-    }
-
-
-    public function setId(int $id): void
-    {
-        $this->id = $id;
-    }
-
-
-    public function getName(): string
-    {
         return $this->Name;
     }
-
-
-    public function setName(string $Name): void
-    {
-        $this->Name = $Name;
-    }
-
-
-    public function getCoordinates(): ?string
-    {
-        return $this->Coordinates;
-    }
-
-
-    public function setCoordinates(?string $Coordinates): void
-    {
-        $this->Coordinates = $Coordinates;
-    }
-
-
-    public function getDescription(): ?string
-    {
-        return $this->Description;
-    }
-
-
-    public function setDescription(?string $Description): void
-    {
-        $this->Description = $Description;
-    }
-
 
     public function isActive(): bool
     {
         return $this->Status;
     }
-
-
-    public function setStatus(bool $Status): void
-    {
-        $this->Status = $Status;
-    }
-
 
 }

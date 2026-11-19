@@ -76,11 +76,11 @@ class DataApiController extends AbstractController
         } catch(UniqueConstraintViolationException $ue){
             $msg = 'En %s användare med mejladress "%s" finns redan i databasen och tillhör %s. ';
             $msg .= 'Kontakta oss ifall detta bör ändras!';
-            $active = $user->getStatus() ? 'aktiv' : 'inaktiv';
-            throw new \DomainException(sprintf($msg, $active, $user->getMail(), $user->getSchool()->getName()));
+            $active = $user->Status ? 'aktiv' : 'inaktiv';
+            throw new \DomainException(sprintf($msg, $active, $user->Mail, $user->School->Name));
         }
 
-        return $this->asJson(['temp_id' => $tempId, 'user_id' => $user->getId()]);
+        return $this->asJson(['temp_id' => $tempId, 'user_id' => $user->id]);
     }
 
     #[Route(
@@ -92,13 +92,13 @@ class DataApiController extends AbstractController
     {
         if($user->hasGroupWithFutureVisit()){
             $msg = 'Användaren %s har fortfarande besök kvar och bör inte tas bort. Kontakta oss om det inte verkar stämma.';
-            throw new \RuntimeException(sprintf($msg, $user->getMail()));
+            throw new \RuntimeException(sprintf($msg, $user->Mail));
         }
-        $user->setStatus(false);
+        $user->Status = false;
         $this->em->flush();
 
         return $this->asJson([
-            'user_id' => $user->getId()
+            'user_id' => $user->id
         ]);
     }
 
