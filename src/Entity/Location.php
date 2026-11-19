@@ -26,6 +26,10 @@ class Location
     #[ORM\Column]
     public bool $Status = true;
 
+    public bool $Active {
+        get => $this->Status;
+    }
+
 
     #[ORM\OneToMany(targetEntity: Topic::class, mappedBy: "Location")]
     protected Collection $Topics;

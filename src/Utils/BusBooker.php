@@ -7,7 +7,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class BusBooker
 {
-    private const BUS_ROUTES_PATH = '/data/bus_routes.json';
+    private const string BUS_ROUTES_PATH = '/data/bus_routes.json';
 
     public function __construct(
         private readonly HttpClientInterface $client,

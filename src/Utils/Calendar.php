@@ -15,7 +15,6 @@ use Google_Client;
 use Google_Service_Calendar;
 use Google_Service_Calendar_Event;
 use Google_Service_Calendar_EventDateTime;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class Calendar
@@ -139,7 +138,7 @@ class Calendar
         }
         $event = $this->createEventForEntity($entity);
         try {
-            $result = $this->calendar->events->insert($this->calendarId, $event);
+            $this->calendar->events->insert($this->calendarId, $event);
             $this->waitDueToQuota();
         } catch (Exception $e) {
             if ($this->errorReasonIs($e, 'duplicate')) {
@@ -200,7 +199,7 @@ class Calendar
 
     }
 
-    public function listAllEvents()
+    public function listAllEvents(): void
     {
         $events = $this->calendar->events->listEvents($this->calendarId, ['showDeleted' => true]);
         echo "";
@@ -246,15 +245,15 @@ class Calendar
             $colleagueString,
             $visit->Topic->ShortName,
         ));
-        if (!$visit->hasGroup()) {
+        if (!$visit->belongsToGroup()) {
             return sprintf('%s (Reservtillfälle)', $titleStart);
         }
 
         return sprintf('%s med %s från %s (%s %s)',
             $titleStart,
-            $visit->getGroup()?->Name,
-            $visit->getGroup()?->School->Name,
-            $visit->getGroup()?->User?->FirstName,
+            $visit->Group?->Name,
+            $visit->Group?->School->Name,
+            $visit->Group?->User?->FirstName,
             mb_substr($visit->Group?->User?->LastName, 0, 1),
         );
 
@@ -264,15 +263,15 @@ class Calendar
     {
         $rows = [];
 
-        if ($visit->hasGroup()) {
+        if ($visit->belongsToGroup()) {
             $extraRoute = $this->router->generate('visit_overview', ['visit' => $visit->id], UrlGeneratorInterface::ABSOLUTE_URL);
             $rows = [
-                ['Besök %s bekräftat', $visit->isConfirmed() ? 'är' : '*INTE*'],
+                ['Besök %s bekräftat', $visit->Confirmed ? 'är' : '*INTE*'],
                 [],
-                ['Lärare: %s', $visit->getGroup()?->User?->getFullName()],
-                ['Årskurs: %s', $visit->getGroup()?->Segment->value],
-                ['Mobil: %s', $visit->getGroup()?->User?->getMobilInPlusFormat()],
-                ['Mejl: %s', $visit->getGroup()?->User?->Mail],
+                ['Lärare: %s', $visit->Group?->User?->FullName],
+                ['Årskurs: %s', $visit->Group?->Segment->value],
+                ['Mobil: %s', $visit->Group?->User?->MobilInPlusFormat],
+                ['Mejl: %s', $visit->Group?->User?->Mail],
                 ['Klass %s med %u elever', $visit->Group?->Name, $visit->Group?->NumberStudents],
                 ['Extra info från läraren: %s', $visit->Group?->Info  ?? '-inget-'],
                 [],

@@ -8,13 +8,13 @@ use Carbon\CarbonInterval;
 
 class MessageDetails
 {
-    public const SUBJECT_VISIT_CONFIRMATION = 'visit_confirmation';
-    public const SUBJECT_INCOMPLETE_PROFILE = 'incomplete_profile';
-    public const SUBJECT_FIRST_VISIT = 'first_visit';
-    public const SUBJECT_VISITS_ADDED = 'visits_added';
-    public const SUBJECT_SCHOOL_ADMIN_REQUEST = 'school_admin_request';
+    public const string SUBJECT_VISIT_CONFIRMATION = 'visit_confirmation';
+    public const string SUBJECT_INCOMPLETE_PROFILE = 'incomplete_profile';
+    public const string SUBJECT_FIRST_VISIT = 'first_visit';
+    public const string SUBJECT_VISITS_ADDED = 'visits_added';
+    public const string SUBJECT_SCHOOL_ADMIN_REQUEST = 'school_admin_request';
 
-    public const TYPES = [
+    public const array TYPES = [
         self::SUBJECT_VISIT_CONFIRMATION,
         self::SUBJECT_INCOMPLETE_PROFILE,
         self::SUBJECT_FIRST_VISIT,

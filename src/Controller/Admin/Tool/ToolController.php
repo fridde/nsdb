@@ -14,18 +14,14 @@ use App\Entity\Visit;
 use App\Enums\Segment;
 use App\Kernel;
 use App\Message\MessageBuilder;
-use App\Message\MessageRecorder;
 use App\Settings;
-use App\Utils\RepoContainer;
 use Carbon\Carbon;
 use DateTime;
 use Doctrine\Common\Collections\Collection;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use Symfony\Bridge\Twig\Attribute\Template;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\Encoder\CsvEncoder;
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
@@ -72,7 +68,7 @@ class ToolController extends DashboardController
             $orphanedVisits = $visitsForGroups = [];
             foreach ($visits as $visit) {
                 /** @var Visit $visit */
-                if ($visit->hasGroup()) {
+                if ($visit->belongsToGroup()) {
                     $visitsForGroups[$visit->getGroup()?->id] = $visit;
                 } else {
                     $orphanedVisits[] = $visit;
@@ -237,7 +233,7 @@ class ToolController extends DashboardController
 
     #[Route('/admin/add-groups', name: 'tools_add_groups')]
     #[Template('admin/tools/add_groups.html.twig')]
-    public function addMultipleGroups(?string $entity = null): array
+    public function addMultipleGroups(): array
     {
         $years = [
             Segment::AK_2->value => Carbon::today()->year,

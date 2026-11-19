@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\Collections\Expr\Comparison;
+use Doctrine\Common\Collections\Order;
 use ReflectionAttribute;
 use ReflectionMethod;
 
@@ -26,7 +27,7 @@ class TaskManager
     private array $taskToMethods = [];
     private array $lastExecutionTimes = [];
 
-    private const RELEVANT_EVENTS = [
+    private const array RELEVANT_EVENTS = [
         Visit::class => [
             'visit_created',
             'visit_colleagues_changed',
@@ -71,7 +72,7 @@ class TaskManager
 
         $record = $this->recordRepo
             ->addAndFilter('Type', $taskName)
-            ->addOrder('Created', Criteria::DESC)
+            ->addOrder('Created', Order::Descending->value)
             ->limitBy(1)
             ->getMatching()->first();
 

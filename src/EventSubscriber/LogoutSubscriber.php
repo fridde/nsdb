@@ -8,7 +8,6 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
-use TheNetworg\OAuth2\Client\Provider\Azure;
 
 class LogoutSubscriber implements EventSubscriberInterface
 {

@@ -6,6 +6,7 @@ use App\Entity\Record;
 use App\Utils\ExtendedCollection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\Collections\Expr\Comparison;
+use Doctrine\Common\Collections\Order;
 use Doctrine\ORM\EntityRepository;
 
 class RecordRepository extends EntityRepository
@@ -19,7 +20,7 @@ class RecordRepository extends EntityRepository
 
     public function byCreationDate(): self
     {
-        return $this->addOrder('Created', Criteria::DESC);
+        return $this->addOrder('Created',  Order::Descending->value);
     }
 
     public function getRecordsByContent(array $contentCriteria = []): ExtendedCollection

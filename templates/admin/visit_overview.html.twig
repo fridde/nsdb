@@ -33,7 +33,7 @@
         <ul>
             {% for visit in visits %}
                 <li>
-                    {% if visit.hasGroup %}
+                    {% if visit.belongsToGroup %}
                         <a href="{{ path('visit_overview', {'visit': visit.id}) }}">{{ visit.label }}</a>
                     {% else %}
                         {{ visit.label }}

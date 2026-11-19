@@ -24,7 +24,7 @@ enum Segment: string
         ];
     }
 
-    public static function getLabel(Segment $segment): string
+    public static function getLabel(self $segment): string
     {
         return self::getLabels()[$segment->value];
     }

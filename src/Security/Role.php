@@ -6,12 +6,12 @@ namespace App\Security;
 // See https://stitcher.io/blog/new-in-php-82#fetch-properties-of-enums-in-const-expressions-rfc
 class Role
 {
-    public const USER = 'ROLE_USER';
-    public const ACTIVE_USER = 'ROLE_ACTIVE_USER';
-    public const SCHOOL_ADMIN = 'ROLE_SCHOOL_ADMIN';
-    public const SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
+    public const string USER = 'ROLE_USER';
+    public const string ACTIVE_USER = 'ROLE_ACTIVE_USER';
+    public const string SCHOOL_ADMIN = 'ROLE_SCHOOL_ADMIN';
+    public const string SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
 
-    public const ORDERED = [  // NEVER CHANGE THIS ORDER
+    public const array ORDERED = [  // NEVER CHANGE THIS ORDER
         self::USER,
         self::ACTIVE_USER,
         self::SCHOOL_ADMIN,

@@ -93,7 +93,7 @@ class Visit
     {
         $s = $this->getDateString() . ', ';
         $s .= $this->Topic->ShortName;
-        if ($this->hasGroup()) {
+        if ($this->belongsToGroup()) {
             $s .= ', ' . mb_strtoupper($this->Group?->School->id);
             $s .= ': ' . $this->Group?->Name;
         }
@@ -107,12 +107,7 @@ class Visit
         $this->Group = $Group;
     }
 
-    public function getGroup(): ?Group
-    {
-        return $this->Group;
-    }
-
-    public function hasGroup(): bool
+    public function belongsToGroup(): bool
     {
         return $this->Group instanceof Group;
     }
@@ -147,12 +142,7 @@ class Visit
         return $this->Confirmed;
     }
 
-    public function getTime(): ?string
-    {
-        return $this->Time;
-    }
-
-    public function hasTime(): bool
+    public function hasCustomTime(): bool
     {
         return !empty($this->Time);
     }
@@ -169,7 +159,7 @@ class Visit
 
     public function needsBus(): bool
     {
-        if (!$this->hasGroup() || !$this->isActive()) {
+        if (!$this->belongsToGroup() || !$this->isActive()) {
             return false;
         }
         return $this->Group?->School->needsBus($this->Topic->Location);
@@ -177,7 +167,7 @@ class Visit
 
     public function needsFood(): bool
     {
-        if (!$this->hasGroup()) {
+        if (!$this->belongsToGroup()) {
             return false;
         }
         return !empty($this->Topic->Food);
@@ -224,12 +214,12 @@ class Visit
         $vars = [$this->Topic->ShortName];
         $txt = '%s (Reservtillfälle)';
 
-        if ($this->hasGroup()) {
+        if ($this->belongsToGroup()) {
             $txt = '%s med %s från %s (%s)';
             $vars = array_merge($vars, [
                 $this->Group?->Name,
                 $this->Group?->School->Name,
-                $this->Group?->User?->getFullName()
+                $this->Group?->User?->FullName
             ]);
         }
 

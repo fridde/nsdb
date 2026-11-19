@@ -43,7 +43,7 @@ class ExtendedCollection extends ArrayCollection
         return $this->createFrom(array_merge($this->toArray(), $collection->toArray()));
     }
 
-    public function attachTo(int|string $key, ExtendedCollection $collection): self
+    public function attachTo(int|string $key, self $collection): self
     {
         $innerArray = $this->get($key);
         if (!($innerArray instanceof self)) {
@@ -135,7 +135,7 @@ class ExtendedCollection extends ArrayCollection
         return $key === false ? null : $key;
     }
 
-    public function searchAll(mixed $value): ExtendedCollection
+    public function searchAll(mixed $value): self
     {
         $keys = array_keys($this->toArray(), $value, true);
 

@@ -15,7 +15,6 @@ use App\Repository\UserRepository;
 use App\Repository\VisitRepository;
 use DateTime;
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ObjectManager;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -60,17 +59,6 @@ class AppFixtures extends Fixture
         $reader->setReadDataOnly(true);
         $workbook = $reader->load(__DIR__ . '/test_data_ndbsymfony.ods');
         $sheets = $workbook->getAllSheets();
-
-        /** @var EntityManagerInterface $em */
-        $em = $this->om;
-//        $conn = $em->getConnection();
-//        $conn->setAutoCommit(false);
-//
-//        try {
-//            @$conn->executeQuery('TRUNCATE recordings;');
-//        } catch (\Exception $e) {
-//
-//        }
 
         foreach ($sheets as $sheet) {
             $title = $sheet->getTitle();
@@ -183,7 +171,7 @@ class AppFixtures extends Fixture
 
         foreach ($row as $header => $value) {
 //            echo $header;
-            if (strlen($header) === 0 || self::isIgnored($header) || in_array($header, $exceptions, true)) {
+            if ((string)$header === '' || self::isIgnored($header) || in_array($header, $exceptions, true)) {
                 continue;
             }
             if (in_array($header, $shortNames, true)) {

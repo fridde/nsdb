@@ -131,7 +131,6 @@ class DataApiController extends AbstractController
     #[IsGranted(Role::SUPER_ADMIN)]
     public function updateNoteForVisit(?Note $note): Response
     {
-        $thisNote = $note;
         if(!($note instanceof Note)){
             /** @var Visit $visit */
             $visit = $this->rc->getVisitRepo()->find($this->request->getPayload()->getInt('visit'));

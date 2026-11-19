@@ -5,7 +5,6 @@ namespace App\Entity;
 use App\Repository\CalendarEventRepository;
 use App\Utils\Attributes\RunOnChange;
 use App\Utils\Attributes\RunOnCreation;
-use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 

@@ -11,8 +11,8 @@ use Symfony\Component\Yaml\Yaml;
 class Settings
 {
     private array $settings;
-    private const APP_SETTINGS = 'app_settings';
-    private const EDITABLE_SETTINGS = 'editable_settings';
+    private const string APP_SETTINGS = 'app_settings';
+    private const string EDITABLE_SETTINGS = 'editable_settings';
 
     public function __construct(
         private readonly ContainerBagInterface $params,

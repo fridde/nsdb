@@ -7,8 +7,8 @@ use App\Entity\User;
 use App\Security\Role;
 use App\Utils\Attributes\FilterMethod;
 use App\Utils\ExtendedCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\Common\Collections\Order;
 use Doctrine\ORM\EntityRepository;
 
 class UserRepository extends EntityRepository
@@ -23,7 +23,7 @@ class UserRepository extends EntityRepository
 
     public function orderedBy(array $fields = ['FirstName', 'LastName']): self
     {
-        $orders = array_fill_keys($fields, Criteria::ASC);
+        $orders = array_fill_keys($fields, Order::Ascending->value);
 
         return $this->addMultipleOrders($orders);
     }
@@ -61,7 +61,7 @@ class UserRepository extends EntityRepository
 
         foreach($allUsers as $user){
             /** @var User $user  */
-            $distance = levenshtein($completeName, $user->getFullName());
+            $distance = levenshtein($completeName, $user->FullName);
             if($distance < $shortest){
                 $closest = $user;
                 $shortest = $distance;

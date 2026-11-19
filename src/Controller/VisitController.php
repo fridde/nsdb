@@ -7,15 +7,10 @@ namespace App\Controller;
 use App\Entity\Group;
 use App\Entity\Note;
 use App\Entity\Visit;
-use App\Repository\VisitRepository;
 use App\Security\Role;
-use App\Utils\ExtendedCollection;
 use App\Utils\RepoContainer;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -79,7 +74,6 @@ class VisitController extends AbstractController
         $data['visit'] = $visit;
 
         if($group instanceof Group){
-            $notes = $group->getNotes()->toArray();
             $data['notes'] = $group->getNotes()->reverse();
             $data['user_note'] = $data['notes']
                 ->filter(fn(Note $n) => $n->Visit === $visit)

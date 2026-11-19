@@ -8,7 +8,6 @@ use App\Entity\Visit;
 use App\Utils\Attributes\FilterMethod;
 use App\Utils\ExtendedCollection;
 use Carbon\Carbon;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Query\Expr\Comparison;
 

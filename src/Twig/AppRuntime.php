@@ -3,19 +3,18 @@
 namespace App\Twig;
 
 use App\Entity\User;
-use App\Entity\Visit;
 use App\Enums\Segment;
 use App\Security\AuthenticationUtils;
 use App\Settings;
 use Carbon\Carbon;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class AppRuntime implements RuntimeExtensionInterface
+readonly class AppRuntime implements RuntimeExtensionInterface
 {
 
     public function __construct(
-        private readonly AuthenticationUtils $auth,
-        private readonly Settings            $settings
+        private AuthenticationUtils $auth,
+        private Settings            $settings
     )
     {
     }

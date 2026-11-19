@@ -77,7 +77,7 @@ class User implements UserInterface
 
     public function __construct()
     {
-        $this->setCreated(Carbon::now());
+        $this->Created = Carbon::now();
 
         $this->Visits = new ExtendedCollection();
         $this->Groups = new ExtendedCollection();
@@ -87,32 +87,27 @@ class User implements UserInterface
 
     public function __toString(): string
     {
-        return $this->getFullName() . ' [' . mb_strtoupper($this->getSchoolId()) . ']';
+        return $this->FullName . ' [' . mb_strtoupper($this->School->id) . ']';
     }
 
-    public function getFullName(): string
-    {
-        return $this->FirstName . ' ' . $this->LastName;
+    public string $FullName {
+        get => $this->FirstName . ' ' . $this->LastName;
     }
 
-    public function getMobilInPlusFormat(): ?string
-    {
-        $nr = $this->Mobil;
-        if (empty($nr) || str_starts_with($nr, '+46')) {
-            return $nr;
+    public ?string $MobilInPlusFormat {
+        get {
+            $nr = $this->Mobil;
+            if (empty($nr) || str_starts_with($nr, '+46')) {
+                return $nr;
+            }
+            $nr = ltrim(filter_var($nr, FILTER_SANITIZE_NUMBER_INT), '0');
+            return '+46' . str_replace('-', '', $nr);
         }
-        $nr = ltrim(filter_var($nr, FILTER_SANITIZE_NUMBER_INT), '0');
-        return '+46' . str_replace('-', '', $nr);
     }
 
     public function hasMobil(): bool
     {
         return !empty($this->Mobil);
-    }
-
-    public function getSchoolId(): string
-    {
-        return $this->School->id;
     }
 
     #[ConvertToEntityFirst]
@@ -209,11 +204,6 @@ class User implements UserInterface
         return $group?->Segment;
     }
 
-    public function setCreated(\DateTime $Created): void
-    {
-        $this->Created = $Created;
-    }
-
     public function hasGroupWithFutureVisit(): bool
     {
         return $this->getGroups()
@@ -264,7 +254,7 @@ class User implements UserInterface
 
     public function getUnconfirmedFutureVisitsUntil(Carbon $until): ExtendedCollection
     {
-        return $this->getFutureVisitsUntil($until)->filter(fn(Visit $v) => !$v->isConfirmed());
+        return $this->getFutureVisitsUntil($until)->filter(fn(Visit $v) => !$v->Confirmed);
     }
 
     /** Code below is necessary to implement \Symfony\Component\Security\Core\User\UserInterface

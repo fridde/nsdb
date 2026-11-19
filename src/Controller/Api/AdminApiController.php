@@ -13,7 +13,6 @@ use App\Entity\User;
 use App\Entity\Visit;
 use App\Enums\Segment;
 use App\Message\MessageBuilder;
-use App\Message\MessageDetails;
 use App\Message\MessageRecorder;
 use App\Security\Key\ApiKeyManager;
 use App\Security\Key\Key;
@@ -24,7 +23,6 @@ use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Form\Exception\AlreadySubmittedException;
 use Symfony\Component\Form\Exception\LogicException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -39,11 +37,9 @@ use Symfony\Component\Notifier\Bridge\Slack\Block\SlackSectionBlock;
 use Symfony\Component\Notifier\Bridge\Slack\SlackOptions;
 use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
-use Symfony\Component\Notifier\Notification\Notification;
 use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 
 class AdminApiController extends AbstractController
@@ -96,7 +92,7 @@ class AdminApiController extends AbstractController
         /** @var User $submittingUser */
         $submittingUser = $this->getUser();
         $isAdmin = $submittingUser->hasRole(Role::SUPER_ADMIN);
-        $schoolId = $submittingUser->getSchoolId();
+        $schoolId = $submittingUser->School->id;
         $approvals = $this->request->getPayload()->all('approvals', []);
         foreach ($approvals as $value => $userIds) {
             if ($value === 'unsure') {
@@ -108,9 +104,9 @@ class AdminApiController extends AbstractController
                     // TODO: log this pretty weird error
                     continue;
                 }
-                if (!$isAdmin && $user->getSchoolId() !== $schoolId) {
+                if (!$isAdmin && $user->School->id !== $schoolId) {
                     $f = 'The user\'s school "%s" was not the same as the submitter\'s school "%s". That\'s weird!';
-                    throw new \LogicException(sprintf($f, $user->getSchoolId(), $schoolId));
+                    throw new \LogicException(sprintf($f, $user->School->id, $schoolId));
                 }
                 if ($value === 'no') {
                     $user->setStatus(0);
@@ -378,7 +374,7 @@ class AdminApiController extends AbstractController
     #[IsGranted(Role::SUPER_ADMIN)]
     public function lookupUnknownProfiles(): JsonResponse
     {
-        $profileInfo = $this->request->getPayload()->all('values');
+        $profileInfo = $this->request->getPayload()->getString('values');
         $rows = array_map(fn($r) => trim($r), explode("\n", $profileInfo));
 
         $type = $this->request->getPayload()->getString('data-type');
@@ -450,7 +446,7 @@ class AdminApiController extends AbstractController
 
         $options = (new SlackOptions())
             ->block((new SlackSectionBlock())
-                ->text($user->getFullName() . ' ('. $user->Mail . ') ansöker om behörighet för ' . $user->School->Name)
+                ->text($user->FullName . ' ('. $user->Mail . ') ansöker om behörighet för ' . $user->School->Name)
             )
             ->block(new SlackDividerBlock())
             ->block((new SlackSectionBlock())->text('Kontrollera detta via' . $checkUrl))

@@ -2,18 +2,16 @@
 
 namespace App\Controller\Admin\Tool;
 
-use App\Entity\Group;
 use App\Entity\Visit;
 use App\Utils\RepoContainer;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Twig\Environment;
 
 class DirectMessageController extends AbstractController
 {
-    public const BASE_URL = 'https://teams.microsoft.com/l/chat/0/0?';
+    public const string BASE_URL = 'https://teams.microsoft.com/l/chat/0/0?';
 
     public function __construct(private readonly RepoContainer $rc)
     {

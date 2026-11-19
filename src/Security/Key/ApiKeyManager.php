@@ -4,7 +4,6 @@
 namespace App\Security\Key;
 
 
-use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 class ApiKeyManager

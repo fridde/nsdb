@@ -6,20 +6,15 @@ use App\Entity\Group;
 use App\Entity\School;
 use App\Entity\User;
 use App\Enums\Segment;
-use App\Repository\GroupRepository;
-use App\Repository\UserRepository;
 use App\Security\Role;
 use App\Settings;
 use App\Utils\RepoContainer;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
-use Doctrine\Common\Collections\Criteria;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 

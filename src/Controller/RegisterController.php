@@ -3,28 +3,19 @@
 
 namespace App\Controller;
 
-use App\Entity\School;
-use App\Message\MessageRecorder;
-use App\Repository\SchoolRepository;
 use App\Security\AuthenticationUtils;
-use App\Security\AuthKeyAuthenticator;
 use App\Security\Key\Key;
 use App\Utils\RepoContainer;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
-use Symfony\Bundle\MakerBundle\Security\Model\Authenticator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\Matcher\UrlMatcherInterface;
-use Symfony\Component\Routing\Router;
 use Symfony\Component\Routing\RouterInterface;
 use Twig\Environment;
 
@@ -115,7 +106,7 @@ class RegisterController extends AbstractController
             ->to($user->Mail)
             ->subject('Din inloggning till Naturskolans besöksportal')
             ->html($this->twig->render("mail/login_link.html.twig", ['user' => $user, 'url' => $url]));
-        ;
+
 
 
         $this->mailer->send($email);

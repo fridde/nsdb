@@ -30,7 +30,7 @@ class UpdateSubscriber
     {
     }
 
-    public function postFlush(PostFlushEventArgs $args): void
+    public function postFlush(): void
     {
         $this->eo->savePendingRecords();
     }

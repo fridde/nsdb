@@ -4,7 +4,6 @@ namespace App\Repository;
 
 use App\Entity\School;
 use App\Utils\ExtendedCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityRepository;
 
 class SchoolRepository extends EntityRepository
