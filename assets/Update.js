@@ -22,7 +22,7 @@ class Update {
         const schoolIds = $(e.target).closest(".sortable").sortable("toArray", {
             attribute: "data-id",
         });
-        Ajax.createNew().setUrl("/api/school-visit-order").addToData("school-order", schoolIds).send();
+        Ajax.createNew().setUrl("/api/school-visit-order").addToData("schoolOrder", schoolIds).send();
     };
 
     static changeBusSetting = e => {

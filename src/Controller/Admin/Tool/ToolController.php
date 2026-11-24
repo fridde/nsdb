@@ -328,30 +328,30 @@ class ToolController extends DashboardController
         return $data;
     }
 
-    #[Route(path: '/admin/lookup/{mail}', name: 'tools_lookup_profile')]
-    #[Template('admin/tools/lookup_profile.html.twig')]
-    public function lookupProfileInformation(?string $mail = null, Kernel $kernel, AdminApiController $aaC): array
-    {
-        $serializer = new Serializer([new ObjectNormalizer()], [new CsvEncoder()]);
-        $fs = new Filesystem();
-        $request = $this->requestStack->getCurrentRequest();
-        $fileBag = $request->files;
-        $allPeoplePath = $kernel->getProjectDir() . '/data/all_people.txt';
-        if(file_exists($allPeoplePath)){
-            $data['last_update'] = new DateTime()->setTimestamp(filemtime($allPeoplePath))->format("Y-m-d");
-        }
-        if($fileBag->has('fileToUpload')){            
-            $file = $fileBag->get('fileToUpload');
-            /** @var UploadedFile $file */
-            $allPeople = $serializer->decode($file->getContent(), 'csv');
-            $allPeople = array_filter($allPeople, fn($u) => $u['jobTitle'] !== "Elev" && $u['userType'] === 'Member');
-            $fs->dumpFile($allPeoplePath, serialize($allPeople));
-        } elseif(!empty($mail) && strlen($mail) > 1) {
-            $data['found_user'] = $aaC->getClosestMatch(mb_strtolower($mail), 'mail');
-        } 
-        
-        return $data ?? [];
-    }
+//    #[Route(path: '/admin/lookup/{mail}', name: 'tools_lookup_profile')]
+//    #[Template('admin/tools/lookup_profile.html.twig')]
+//    public function lookupProfileInformation(?string $mail = null, Kernel $kernel, AdminApiController $aaC): array
+//    {
+//        $serializer = new Serializer([new ObjectNormalizer()], [new CsvEncoder()]);
+//        $fs = new Filesystem();
+//        $request = $this->requestStack->getCurrentRequest();
+//        $fileBag = $request->files;
+//        $allPeoplePath = $kernel->getProjectDir() . '/data/all_people.txt';
+//        if(file_exists($allPeoplePath)){
+//            $data['last_update'] = new DateTime()->setTimestamp(filemtime($allPeoplePath))->format("Y-m-d");
+//        }
+//        if($fileBag->has('fileToUpload')){
+//            $file = $fileBag->get('fileToUpload');
+//            /** @var UploadedFile $file */
+//            $allPeople = $serializer->decode($file->getContent(), 'csv');
+//            $allPeople = array_filter($allPeople, fn($u) => $u['jobTitle'] !== "Elev" && $u['userType'] === 'Member');
+//            $fs->dumpFile($allPeoplePath, serialize($allPeople));
+//        } elseif(!empty($mail) && strlen($mail) > 1) {
+//            $data['found_user'] = $aaC->getClosestMatch(mb_strtolower($mail), 'mail');
+//        }
+//
+//        return $data ?? [];
+//    }
 
 
     private function calculateColorIndexForVisits(Collection $visits): array

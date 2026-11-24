@@ -21,6 +21,8 @@ use App\Settings;
 use App\Utils\RepoContainer;
 use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Exception\AlreadySubmittedException;
@@ -44,11 +46,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class AdminApiController extends AbstractController
 {
-    private ?Request $request;
     private ?array $allPeople = null;
 
     public function __construct(
-        private readonly RequestStack           $request_stack,
         private readonly EntityManagerInterface $em,
         private readonly RepoContainer          $rc,
         private readonly ApiKeyManager          $akm,
@@ -60,7 +60,6 @@ class AdminApiController extends AbstractController
         private readonly BusController          $busController
     )
     {
-        $this->request = $request_stack->getCurrentRequest();
     }
 
     #[Route(
@@ -68,32 +67,33 @@ class AdminApiController extends AbstractController
         methods: ['POST']
     )]
     #[IsGranted(Key::TYPE_ANON)]
-    public function registerUser(): JsonResponse
+    public function registerUser(
+        #[MapRequestPayload] array $user
+    ): JsonResponse
     {
-        $userData = $this->request->toArray()['user'];
+        $userObject = new User();
+        $this->dataApiController->updateSingleEntity($userObject, $user);
 
-        $user = new User();
-        $this->dataApiController->updateSingleEntity($user, $userData);
-
-        if($this->rc->getUserRepo()->findOneByMail($user->Mail) instanceof User){
+        if($this->rc->getUserRepo()->findOneByMail($userObject->Mail) instanceof User){
             throw new AlreadySubmittedException('A user with this mail address already exists.');
         }
         $this->em->flush();
 
-        $this->sendApprovalMessageForUser($user);
+        $this->sendApprovalMessageForUser($userObject);
 
         return new JsonResponse(['success' => true]);
     }
 
     #[Route('/api/approve', methods: ['POST'])]
     #[IsGranted(Role::ACTIVE_USER)]
-    public function approveUser(): JsonResponse
+    public function approveUser(
+        #[MapRequestPayload] array $approvals = []
+    ): JsonResponse
     {
         /** @var User $submittingUser */
         $submittingUser = $this->getUser();
         $isAdmin = $submittingUser->hasRole(Role::SUPER_ADMIN);
         $schoolId = $submittingUser->School->id;
-        $approvals = $this->request->getPayload()->all('approvals', []);
         foreach ($approvals as $value => $userIds) {
             if ($value === 'unsure') {
                 continue;
@@ -124,13 +124,14 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/schedule-colleague/{user}')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function scheduleColleague(User $user): Response
+    public function scheduleColleague(
+        User $user,
+        #[MapRequestPayload] int $visit_id,
+        #[MapRequestPayload] string $direction
+    ): Response
     {
-        $visitId = $this->request->getPayload()->getInt('visit_id');
-        $direction = $this->request->getPayload()->getString('direction');
-
         /** @var Visit $visit */
-        $visit = $this->rc->getVisitRepo()->find($visitId);
+        $visit = $this->rc->getVisitRepo()->find($visit_id);
 
         if ($direction === 'add') {
             $visit->addColleague($user);
@@ -144,11 +145,12 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/school-visit-order')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function updateSchoolVisitOrder(): Response
+    public function updateSchoolVisitOrder(
+        #[MapRequestPayload] array $schoolOrder,
+    ): Response
     {
         $schoolRepo = $this->rc->getSchoolRepo();
 
-        $schoolOrder = $this->request->getPayload()->all('school-order');
         foreach ($schoolOrder as $key => $schoolId) {
             $school = $schoolRepo->find($schoolId);
             $school?->setVisitOrder($key + 1);
@@ -160,12 +162,13 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/set-bus-setting/{school}/{location}')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function setBusSetting(School $school, Location $location): Response
+    public function setBusSetting(
+        School $school,
+        Location $location,
+        #[MapRequestPayload] string $direction,
+    ): Response
     {
-        $direction = $this->request->getPayload()->getString('direction');
-        $needsBus = $direction === 'add';
-
-        $school->updateBusRule($location, $needsBus);
+        $school->updateBusRule($location, $direction === 'add');
         $this->em->flush();
 
         return new JsonResponse(['success' => true]);
@@ -173,12 +176,12 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/confirm-bus-order/{visit}')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function confirmBusOrder(Visit $visit): Response
+    public function confirmBusOrder(
+        Visit $visit,
+        #[MapRequestPayload] string $direction
+    ): Response
     {
-        $direction = $this->request->getPayload()->getString('direction');
-        $confirmed = $direction === 'confirm';
-
-        $visit->BusStatus = $confirmed;
+        $visit->BusStatus = $direction === 'confirm';
         $this->em->flush();
 
         return new JsonResponse(['success' => true]);
@@ -186,9 +189,10 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/distribute-visits')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function distributeVisits(): Response
+    public function distributeVisits(
+        #[MapRequestPayload] array $visits = []
+    ): Response
     {
-        $visits = $this->request->getPayload()->all('visits');
         $updates = [];
         foreach ($visits as $v) {
             $updates[$v['visit']] = ['Group' => $v['group']];
@@ -211,9 +215,10 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/save-planned-visits')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function savePlannedVisits(): Response
+    public function savePlannedVisits(
+        #[MapRequestPayload] array $visits = []
+    ): Response
     {
-        $visits = $this->request->getPayload()->all('visits', []);
         $visits = $this->restructurePlannedVisitArray($visits);
 
         foreach ($visits as $letter => $dates) {
@@ -275,10 +280,12 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/confirm-sent-mails')]
     #[IsGranted(Key::TYPE_CRON)]
-    public function confirmSentMails(MessageRecorder $mr): JsonResponse
+    public function confirmSentMails(
+        MessageRecorder $mr,
+        #[MapRequestPayload] string $status,
+        #[MapRequestPayload] string $token
+    ): JsonResponse
     {
-        $status = $this->request->getPayload()->getString('status');
-        $token = $this->request->getPayload()->getString('token');
         if ($status === 'success') {
             $mr->saveTempRecordsToDB($token);
         }
@@ -288,9 +295,10 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/add-groups')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function addMultipleGroups(): JsonResponse
+    public function addMultipleGroups(
+        #[MapRequestPayload] array $data
+    ): JsonResponse
     {
-        $data = $this->request->getPayload()->all('data');
         $groupNumbers = $data['groupNumbers'];
         $segment = $data['segment'];
         $startYear = $data['startYear'];
@@ -325,16 +333,16 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/batch-rename-groups')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function renameMultipleGroups(): JsonResponse
+    public function renameMultipleGroups(
+        #[MapRequestPayload] array $data = []
+    ): JsonResponse
     {
-        $data = $this->request->getPayload()->all('data', []);
-
         foreach($data as $group){
             $id = $group['group'];
             $newName = $group['name'];
 
-            $group = $this->rc->getGroupRepo()->find($id);
             /** @var Group $group  */
+            $group = $this->rc->getGroupRepo()->find($id);
             $group->Name = $newName;
             $this->rc->getEntityManager()->persist($group);
         }
@@ -345,13 +353,16 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/save-multi-access-user/{user}')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function saveMultiAccessUser(User $user): JsonResponse
+    public function saveMultiAccessUser(
+        User $user,
+        #[MapRequestPayload] string $schools = ''
+    ): JsonResponse
     {
         $key = 'users_with_access_to_multiple_schools';
-        $schools = array_filter(explode(',', $this->request->getPayload()->getString('schools') ?? ''));
+        $schoolsArray = array_filter(explode(',', $schools));
         $users = $this->settings->get($key);
 
-        $users[$user->id] = $schools;
+        $users[$user->id] = $schoolsArray;
         $this->settings->save($key, array_filter($users));
 
         return new JsonResponse(['success' => true]);
@@ -359,64 +370,31 @@ class AdminApiController extends AbstractController
 
     #[Route('/api/change-editable-setting')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function changeEditableSetting(): JsonResponse
+    public function changeEditableSetting(
+        #[MapRequestPayload] string $setting,
+        #[MapRequestPayload] mixed $value
+    ): JsonResponse
     {
-        $key = $this->request->getPayload()->getString('setting'); // can't use "key" due to security controller
-        $value = $this->request->getPayload()->get('value');
-        $this->settings->save($key, $value);
+        $this->settings->save($setting, $value);
 
         return new JsonResponse(['success' => true]);
 
     }
 
 
-    #[Route('/api/lookup-profiles')]
-    #[IsGranted(Role::SUPER_ADMIN)]
-    public function lookupUnknownProfiles(): JsonResponse
-    {
-        $profileInfo = $this->request->getPayload()->getString('values');
-        $rows = array_map(fn($r) => trim($r), explode("\n", $profileInfo));
-
-        $type = $this->request->getPayload()->getString('data-type');
-        $allPeople = unserialize(file_get_contents($this->kernel->getProjectDir() . '/data/all_people.txt'));
-
-        $rows = array_map(function($r) use ($type) {
-            if((string)$r === '') {
-                return "";
-            }
-            $info = "";
-            $parts = array_map(fn($part) => trim($part), explode(";", $r));
-            foreach($parts as $part){
-                $cM = $this->getClosestMatch($r, $type);           
-                $info = match ($type) {
-                    'mail' => $cM['givenName'] . "\t" . $cM['surname'] . "\t" . $cM['department'] . ", " . $cM['jobTitle'],
-                    'name' => mb_strtolower($cM['mail']) . "\t" . $cM["displayName"] . ", " . $cM['department'] . ", " . $cM['jobTitle'],
-                    default => throw new \Exception('Unexpected match value')
-                };
-            }
-            
-
-            return $r . "\t" . $info;
-        }, $rows);
-
-
-        $profileInfo = implode("\n", $rows);
-        
-        return new JsonResponse(['updated_profiles' => $profileInfo, 'success' => true]);
-    }
-
     #[Route('/api/save-bus-data')]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function updateUnknownLocations(): JsonResponse
+    public function updateUnknownLocations(
+        #[MapRequestPayload] array $locations = [],
+        #[MapRequestPayload] ?string $url = null
+    ): JsonResponse
     {
         $settings = $this->busController->getSettings();
 
-        $locations = $this->request->getPayload()->all('locations');
         if(!empty($locations)){
             $settings['locations'] ??= [];
             $settings['locations'] += $locations;
         }
-        $url = $this->request->getPayload()->getString('url');
         if(!empty($url)){
             $today = Carbon::today()->toDateString();
             $settings['urls'][$today] ??= [];

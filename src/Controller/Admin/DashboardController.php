@@ -43,7 +43,7 @@ class DashboardController extends AbstractDashboardController
             ['Bussinställningar', 'bus-alt', 'tools_set_bus_settings'],
             ['Skolor besöksordning', 'sort-numeric-down', 'tools_order_schools'],
             ['Skapa API-keys', 'key', 'tools_create_api_keys'],
-            ['Kolla upp användare', 'magnifying-glass' ,'tools_lookup_profile', ['mail' => '1']],
+//            ['Kolla upp användare', 'magnifying-glass' ,'tools_lookup_profile', ['mail' => '1']],
             ['Extra inställningar', 'cogs', 'tools_extra_settings'],
             ['Logg', 'th-list', 'tools_show_log'],
         ]

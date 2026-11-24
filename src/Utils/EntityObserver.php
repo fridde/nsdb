@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnnecessaryLocalVariableInspection */
+<?php
 
 
 namespace App\Utils;

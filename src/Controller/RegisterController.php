@@ -37,7 +37,6 @@ class RegisterController extends AbstractController
         private readonly MailerInterface $mailer,
         private readonly Environment $twig,
         private readonly AuthenticationUtils $authenticationUtils,
-        private readonly UrlMatcherInterface $matcher,
     )
     {
     }

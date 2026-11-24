@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnusedFieldDefaultValueInspection */
+<?php
 
 
 namespace App\Utils;
