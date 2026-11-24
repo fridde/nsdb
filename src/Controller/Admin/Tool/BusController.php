@@ -33,9 +33,10 @@ class BusController extends AbstractController
     #[Route('/admin/confirm-bus-orders', name: 'tools_confirm_bus_orders')]
     #[Template('admin/tools/confirm_bus_orders.html.twig')]
     public function confirmBusOrders(
-        #[MapRequestPayload] array $payload
+        Request $request,
     ): array
     {
+        $payload = $request->getPayload()->all();
         $update = $payload['update'];
         if ($update === 1){
             $this->updateBookedTripsFromUrls();

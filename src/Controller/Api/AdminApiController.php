@@ -156,7 +156,8 @@ class AdminApiController extends AbstractController
 
         foreach ($payload['schoolOrder'] as $key => $schoolId) {
             $school = $schoolRepo->find($schoolId);
-            $school?->setVisitOrder($key + 1);
+            /** @var School $school */
+            $school->VisitOrder = $key + 1;
         }
         $this->em->flush();
 

@@ -16,11 +16,11 @@
             {% for u_id, u_schools in users_with_access_to_multiple_schools %}
                 {% set user = users[u_id] %}
                 <li class="mb-3">
-                    <span class="user-label">[{{ user.School.Id|upper }}] {{ user.FirstName }} {{ user.LastName }}</span><br>
+                    <span class="user-label">[{{ user.School.id|upper }}] {{ user.FirstName }} {{ user.LastName }}</span><br>
                     <select class="school-selector" data-user-id="{{ u_id }}" class="form-select" multiple>
                         {% for school in schools %}
-                            {% set selected = (school.Id in u_schools) ? ' selected' : '' %}
-                            <option value="{{ school.Id }}"{{ selected }}>{{ school.Name }}</option>
+                            {% set selected = (school.id in u_schools) ? ' selected' : '' %}
+                            <option value="{{ school.id }}"{{ selected }}>{{ school.Name }}</option>
                         {% endfor %}
                     </select>
                 </li>
@@ -30,9 +30,9 @@
     <div>
         <select id="add-multi-access-user-selector">
             {% for user in users %}
-                {% if user.Id not in users_with_access_to_multiple_schools|keys %}
-                    <option value="{{ user.Id }}">
-                        [{{ user.School.Id|upper }}] {{ user.FirstName }} {{ user.LastName }}
+                {% if user.id not in users_with_access_to_multiple_schools|keys %}
+                    <option value="{{ user.id }}">
+                        [{{ user.School.id|upper }}] {{ user.FirstName }} {{ user.LastName }}
                     </option>
                 {% endif %}
 

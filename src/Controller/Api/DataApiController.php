@@ -59,10 +59,10 @@ class DataApiController extends AbstractController
     )]
     #[IsGranted(Role::ACTIVE_USER)]
     public function createUser(
-        #[MapRequestPayload] array $payload
+        Request $request,
     ): JsonResponse
     {
-        $data = $payload['data'];
+        $data = $request->getPayload()->all('data');
         /** @var User $requestingUser  */
         $requestingUser = $this->security->getUser();
 
@@ -135,10 +135,11 @@ class DataApiController extends AbstractController
     #[IsGranted(Role::SUPER_ADMIN)]
     public function updateNoteForVisit(
         ?Note $note,
-        #[MapRequestPayload] array $payload,
+        Request $request,
     ): Response
     {
-        $visitId = $payload['visit'];
+
+        $visitId = $request->getPayload()->getInt('visit');
         if(!($note instanceof Note)){
             /** @var Visit $visit */
             $visit = $this->rc->getVisitRepo()->find($visitId);
@@ -153,7 +154,7 @@ class DataApiController extends AbstractController
                 $this->em->persist($note);
             }
         }
-        $note->setText($payload['text']);
+        $note->Text =$request->getPayload()->getString('text');
         $this->em->flush();
 
         return $this->json(['success' => true, 'note_id' => $note->getId()]);
