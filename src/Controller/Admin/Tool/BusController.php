@@ -12,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -25,17 +26,18 @@ class BusController extends AbstractController
         private readonly HttpClientInterface $httpClient,
         private readonly RepoContainer       $repo,
         private readonly KernelInterface     $kernel,
-        private readonly RequestStack        $requestStack
     )
     {
-        $this->request = $this->requestStack->getCurrentRequest();
     }
 
     #[Route('/admin/confirm-bus-orders', name: 'tools_confirm_bus_orders')]
     #[Template('admin/tools/confirm_bus_orders.html.twig')]
-    public function confirmBusOrders(): array
+    public function confirmBusOrders(
+        #[MapRequestPayload] array $payload
+    ): array
     {
-        if ((int)$this->request->getPayload()->getInt('update') === 1){
+        $update = $payload['update'];
+        if ($update === 1){
             $this->updateBookedTripsFromUrls();
         }
 

@@ -69,7 +69,7 @@ class ToolController extends DashboardController
             foreach ($visits as $visit) {
                 /** @var Visit $visit */
                 if ($visit->belongsToGroup()) {
-                    $visitsForGroups[$visit->getGroup()?->id] = $visit;
+                    $visitsForGroups[$visit->Group?->id] = $visit;
                 } else {
                     $orphanedVisits[] = $visit;
                 }

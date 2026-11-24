@@ -6,10 +6,10 @@ namespace App\Utils\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_METHOD)]
-class TaskMethod
+readonly class TaskMethod
 {
     public function __construct(
-        private readonly ?string $name = null
+        private ?string $name = null
     )
     {
     }

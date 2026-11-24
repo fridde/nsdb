@@ -35,15 +35,15 @@ services:
 #            $appSettings: '%app_settings%'
 #            $changeableSettings: '%changeable_settings%'
 
-    App\Utils\Maintenance:
-        arguments:
-            $dbSettings:
-                name: '%env(string:DATABASE_NAME)%'
-                user: '%env(string:DATABASE_USER)%'
-                password: '%env(string:DATABASE_PASSWORD)%'
-            $ftpSettings:
-                user: '%env(string:FTP_USER)%'
-                password: '%env(string:FTP_PASSWORD)%'
+#    App\Utils\Maintenance:
+#        arguments:
+#            $dbSettings:
+#                name: '%env(string:DATABASE_NAME)%'
+#                user: '%env(string:DATABASE_USER)%'
+#                password: '%env(string:DATABASE_PASSWORD)%'
+#            $ftpSettings:
+#                user: '%env(string:FTP_USER)%'
+#                password: '%env(string:FTP_PASSWORD)%'
 
     App\Utils\Calendar:
         arguments:

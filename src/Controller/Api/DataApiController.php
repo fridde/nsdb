@@ -16,6 +16,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use ReflectionNamedType;
 use ReflectionType;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -57,12 +58,14 @@ class DataApiController extends AbstractController
         methods: ['POST']
     )]
     #[IsGranted(Role::ACTIVE_USER)]
-    public function createUser(): JsonResponse
+    public function createUser(
+        #[MapRequestPayload] array $payload
+    ): JsonResponse
     {
+        $data = $payload['data'];
         /** @var User $requestingUser  */
         $requestingUser = $this->security->getUser();
 
-        $data = $this->request->getPayload()->all('user');
         $tempId = $data['id'];
         unset($data['id']);
         $user = new User();
@@ -130,23 +133,27 @@ class DataApiController extends AbstractController
         methods: ['GET', 'POST']
     )]
     #[IsGranted(Role::SUPER_ADMIN)]
-    public function updateNoteForVisit(?Note $note): Response
+    public function updateNoteForVisit(
+        ?Note $note,
+        #[MapRequestPayload] array $payload,
+    ): Response
     {
+        $visitId = $payload['visit'];
         if(!($note instanceof Note)){
             /** @var Visit $visit */
-            $visit = $this->rc->getVisitRepo()->find($this->request->getPayload()->getInt('visit'));
+            $visit = $this->rc->getVisitRepo()->find($visitId);
             $user = $this->getUser();
             $crit = ['Visit' => $visit, 'User' => $user];
             /** @noinspection CallableParameterUseCaseInTypeContextInspection */
             $note = $this->rc->getNoteRepo()->findOneBy($crit);
             if(!($note instanceof Note) && ($user instanceof User)){
                 $note = new Note();
-                $note->setUser($user);
-                $note->setVisit($visit);
+                $note->User = $user;
+                $note->Visit = $visit;
                 $this->em->persist($note);
             }
         }
-        $note->setText($this->request->getPayload()->getString('text'));
+        $note->setText($payload['text']);
         $this->em->flush();
 
         return $this->json(['success' => true, 'note_id' => $note->getId()]);
@@ -165,9 +172,12 @@ class DataApiController extends AbstractController
         return $this->asJson(['success' => true]);
     }
 
-    public function updateMultipleEntities(string $className, ?array $entities = null): void
+    public function updateMultipleEntities(
+        string $className,
+        ?array $entities = null
+
+    ): void
     {
-        $entities ??= $this->request?->getPayload()->all('updates');
         $repo = $this->em->getRepository($className);
 
         foreach ($entities as $id => $entityData) {

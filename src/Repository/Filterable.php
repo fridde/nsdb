@@ -66,8 +66,8 @@ trait Filterable
                 $attribute = reset($attributes);
                 $filterMethod = $attribute->newInstance();
                 /** @var FilterMethod $filterMethod  */
-                $filterMethod->setMethodName($method->getShortName());
-                $this->filterTranslator[$filterMethod->getJsonKey()] = $filterMethod->getMethodName();
+                $filterMethod->methodName= $method->getShortName();
+                $this->filterTranslator[$filterMethod->getJsonKey()] = $filterMethod->methodName;
             }
         }
     }

@@ -12,12 +12,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Cookie;
 
 
-class AuthenticationUtils
+readonly class AuthenticationUtils
 {
 
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly ApiKeyManager $akm
+        private EntityManagerInterface $em,
+        private ApiKeyManager          $akm
     )
     {
     }

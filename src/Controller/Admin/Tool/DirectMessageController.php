@@ -43,7 +43,7 @@ class DirectMessageController extends AbstractController
     {
         $visits = $this->rc->getVisitRepo()->getSiblingVisits($visit);
         $data['addresses'] = $visits
-            ->map(fn(Visit $v) => $v->getGroup()?->User?->Mail)
+            ->map(fn(Visit $v) => $v->Group?->User?->Mail)
             ->unique()
             ->toArray();
 

@@ -53,7 +53,6 @@ class DashboardController extends AbstractDashboardController
     public function __construct(
         protected RepoContainer     $rc,
         protected AdminUrlGenerator $routeBuilder,
-        protected RequestStack $requestStack
     )
     {
     }

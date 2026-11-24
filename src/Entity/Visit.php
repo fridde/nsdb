@@ -69,7 +69,7 @@ class Visit
     #[RunOnChange]
     #[ORM\Column]
     public bool $Status = true {
-        get => (bool) $this->Status;
+        get => $this->Status;
         set(int|bool $status) => (bool) $status;
     }
 

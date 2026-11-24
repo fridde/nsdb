@@ -81,7 +81,7 @@ class VisitRepository extends EntityRepository
     /* All active visits that are in the future, have the same topic and the same school, i.e. from the "parallelklass" */
     public function getSiblingVisits(Visit $visit): ExtendedCollection
     {
-        $group = $visit->getGroup();
+        $group = $visit->Group;
 
         if(!($group instanceof Group)){
             return ExtendedCollection::create();
@@ -94,7 +94,7 @@ class VisitRepository extends EntityRepository
             ->getMatching();
 
         return $visits
-            ->filter(fn(Visit $v) => $v->getGroup()?->School->equals($group->School));
+            ->filter(fn(Visit $v) => $v->Group?->School->equals($group->School));
 
     }
 

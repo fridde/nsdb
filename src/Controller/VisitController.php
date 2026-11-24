@@ -57,8 +57,8 @@ class VisitController extends AbstractController
         $text =  sprintf(
             "Tack! Besöket på %s med klass %s från %s har blivit bekräftad.",
             $visit->getDateString(),
-            $visit->getGroup()?->Name,
-            $visit->getGroup()?->School->Name
+            $visit->Group?->Name,
+            $visit->Group?->School->Name
         );
 
         $this->addFlash('success', $text);
@@ -70,7 +70,7 @@ class VisitController extends AbstractController
     #[IsGranted(Role::SUPER_ADMIN)]
     public function addNoteForVisit(Visit $visit): Response
     {
-        $data['group'] = $group = $visit->getGroup();
+        $data['group'] = $group = $visit->Group;
         $data['visit'] = $visit;
 
         if($group instanceof Group){

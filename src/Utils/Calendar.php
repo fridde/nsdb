@@ -290,7 +290,7 @@ class Calendar
         $start = $visit->getDateInstance()->setTimezone(self::TIMEZONE);
         $end = clone $start;
 
-        [$start, $end, $changeCount] = $this->setStartAndEndTimes($start, $end, $visit->getTime());
+        [$start, $end, $changeCount] = $this->setStartAndEndTimes($start, $end, $visit->Time);
 
         if ($changeCount === 0) {
             $start->setTimeFromTimeString($this->settings->get('defaults.visit_start_time'));
