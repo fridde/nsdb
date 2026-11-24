@@ -4,7 +4,6 @@ namespace App\Entity;
 
 use App\Enums\Segment;
 use App\Repository\SchoolRepository;
-use App\Utils\Attributes\ConvertToEntityFirst;
 use App\Utils\ExtendedCollection;
 use Carbon\Carbon;
 use Doctrine\Common\Collections\Collection;
@@ -97,7 +96,6 @@ class School
         return $this->BusRule & $locationBusValue; // bitwise
     }
 
-    #[ConvertToEntityFirst]
     public function addUser(User $User): void
     {
         $this->Users->add($User);
@@ -112,8 +110,8 @@ class School
 
         return $this->Groups->filter(fn(Group $g) =>
             ($startYear === false || $g->hasStartYear($startYear))
-            && ($g->isSegment($segment))
-            && ($g->isActive())
+            && ($g->belongsToSegment($segment))
+            && ($g->Active)
         );
     }
 
@@ -121,7 +119,7 @@ class School
     {
         return ExtendedCollection::create(
             $this->Groups
-                ->filter(fn(Group $g) => $g->isActive())
+                ->filter(fn(Group $g) => $g->Active)
                 ->map(fn(Group $g) => $g->Segment))
             ->unique();
     }

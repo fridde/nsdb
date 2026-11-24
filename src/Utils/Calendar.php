@@ -306,7 +306,7 @@ class Calendar
     private function getDateTimesForCalendarEvent(CalendarEvent $calendarEvent): array
     {
         $start = Carbon::create($calendarEvent->StartDate)->setTimezone(self::TIMEZONE);
-        if ($calendarEvent->hasEndDate()) {
+        if ($calendarEvent->EndDateExists) {
             $end = Carbon::create($calendarEvent->EndDate)->setTimezone(self::TIMEZONE);
         } else {
             $end = clone $start;

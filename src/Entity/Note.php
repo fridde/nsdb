@@ -20,10 +20,16 @@ class Note
     public int $id;
 
     #[ORM\ManyToOne(inversedBy: "Notes")]
-    public protected(set) Visit $Visit;
+    #[ConvertToEntityFirst]
+    public Visit $Visit;
 
     #[ORM\ManyToOne(inversedBy: "Notes")]
-    public protected(set) User $User;
+    #[ConvertToEntityFirst]
+    public User $User {
+        set(UserInterface|User $user) {
+            $this->User = $user;
+        }
+    }
 
     #[ORM\Column(type: Types::TEXT)]
     #[RunOnChange]
@@ -38,16 +44,8 @@ class Note
         $this->LastUpdate = Carbon::now();
     }
 
-    #[ConvertToEntityFirst]
-    public function setVisit(Visit $Visit): void
-    {
-        $this->Visit = $Visit;
-    }
 
-    #[ConvertToEntityFirst]
-     public function setUser(UserInterface|User $User): void
-    {
-        $this->User = $User;
-    }
+
+
 
 }

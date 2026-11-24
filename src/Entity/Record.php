@@ -35,7 +35,7 @@ class Record
     }
 
 
-    public function isType(string $type): bool
+    public function TypeEquals(string $type): bool
     {
         return $this->Type === $type;
     }

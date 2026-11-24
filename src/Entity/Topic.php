@@ -50,6 +50,10 @@ class Topic
     #[ORM\Column]
     public bool $Status = true;
 
+    public bool $Active {
+        get => $this->Status;
+    }
+
     #[ORM\OneToMany(targetEntity: Visit::class, mappedBy: "Topic")]
     #[ORM\OrderBy(["Date" => "ASC"])]
     public private(set) Collection $Visits;
@@ -84,14 +88,8 @@ class Topic
         return $this->LongName ?? $this->ShortName;
     }
 
-    public function hasSymbol(): bool
-    {
-        return $this->Symbol !== null;
-    }
-
-    public function isActive(): bool
-    {
-        return $this->Status;
+    public bool $SymbolNotEmpty {
+        get => $this->Symbol !== null;
     }
 
     public function getFutureVisits(): Collection

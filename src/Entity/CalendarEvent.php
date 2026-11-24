@@ -44,9 +44,8 @@ class CalendarEvent
     #[RunOnChange]
     public ?string $Location = null;
 
-    public function hasEndDate(): bool
-    {
-        return !empty($this->EndDate);
+    public bool $EndDateExists {
+        get => !empty($this->EndDate);
     }
 
 

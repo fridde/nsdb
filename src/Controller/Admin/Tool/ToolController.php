@@ -126,7 +126,7 @@ class ToolController extends DashboardController
         }
 
 
-        $topics = array_filter($this->rc->getTopicRepo()->findAll(), fn(Topic $t) => $t->hasSymbol() && $t->isActive());
+        $topics = array_filter($this->rc->getTopicRepo()->findAll(), fn(Topic $t) => $t->SymbolNotEmpty && $t->Active);
         $topics = array_map(fn(Topic $t) => [$t->getSymbol(), $t->getColleaguesPerGroup(), $t->getSegment()->value], $topics);
         $data['topics'] = array_combine(
             array_column($topics, 0),

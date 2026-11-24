@@ -36,11 +36,11 @@ class EntityObserver
         }
         $recordType .= '_' . $action;
         $record = new Record($recordType);
-        $record->addToContent(mb_strtolower($entityName), $entity->getId());
+        $record->addToContent(mb_strtolower($entityName), $entity->id);
         if ($action === 'changed' && !$isCollection) {
             $oldValue = $args->getOldValue($propertyName);
-            if ($isAssociative && $oldValue !== null && method_exists($oldValue, 'getId')) {
-                $oldValue = $oldValue->getId();
+            if ($isAssociative && $oldValue !== null) {
+                $oldValue = $oldValue->id;
             }
             $record->addToContent('old_value', $oldValue);
         }

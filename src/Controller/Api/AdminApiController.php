@@ -311,7 +311,7 @@ class AdminApiController extends AbstractController
                 $group = new Group();
                 $name = $namePrefix . ($groupCount === 1 ? ':orna' : $letters[$i]);
                 $group->Name = $name;
-                $group->School = $school;
+                $group->setSchool($school);
                 $group->Segment = Segment::from($segment);
                 $group->StartYear = $startYear;
                 $this->rc->getEntityManager()->persist($group);

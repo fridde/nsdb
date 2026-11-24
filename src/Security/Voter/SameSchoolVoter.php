@@ -53,7 +53,7 @@ class SameSchoolVoter extends Voter
             return false;
         }
 
-        if(!$user->isActive()){
+        if(!$user->Active){
             return false;
         }
 

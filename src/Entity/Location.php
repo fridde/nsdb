@@ -45,9 +45,4 @@ class Location
         return $this->Name;
     }
 
-    public function isActive(): bool
-    {
-        return $this->Status;
-    }
-
 }

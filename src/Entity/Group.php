@@ -27,10 +27,12 @@ class Group
 
     #[ORM\ManyToOne(inversedBy: "Groups")]
     #[RunOnChange(isAssociative: true)]
-    public protected(set) ?User $User;
+    #[ConvertToEntityFirst]
+    public ?User $User;
 
     #[ORM\ManyToOne(inversedBy: "Groups")]
-    public protected(set) School $School;
+    #[ConvertToEntityFirst]
+    public School $School;
 
     #[ORM\Column(nullable: true, enumType: Segment::class)]
     public ?Segment $Segment;
@@ -50,6 +52,10 @@ class Group
     #[RunOnChange]
     public bool $Status = true;
 
+    public bool $Active {
+        get => $this->Status;
+    }
+
     #[ORM\OneToMany(targetEntity: Visit::class, mappedBy: "Group")]
     #[ORM\OrderBy(['Date' => 'ASC'])]
     public Collection $Visits;
@@ -63,30 +69,13 @@ class Group
     {
         $s = '[' . mb_strtoupper($this->School->id) . ':';
         $s .= $this->Segment->value . '] ' . $this->Name;
-        $s .= $this->isActive() ? '' : ' (inaktiv)';
+        $s .= $this->Active ? '' : ' (inaktiv)';
 
         return $s;
     }
 
 
-    #[ConvertToEntityFirst]
-    public function setUser(?User $User = null): void
-    {
-        $this->User = $User;
-    }
-
-    public function hasUser(): bool
-    {
-        return $this->User !== null;
-    }
-
-    #[ConvertToEntityFirst]
-    public function setSchool(School $School): void
-    {
-        $this->School = $School;
-    }
-
-    public function isSegment(Segment $segment): bool
+    public function belongsToSegment(Segment $segment): bool
     {
         return $this->Segment === $segment;
     }
@@ -122,11 +111,6 @@ class Group
         return $return;
     }
 
-    public function isActive(): bool
-    {
-        return $this->Status;
-    }
-
     public function getLabel(): string
     {
         return (string)$this;
@@ -139,7 +123,7 @@ class Group
 
     public function getActiveVisits(): ExtendedCollection
     {
-        return $this->getVisits()->filter(fn(Visit $v) => $v->isActive());
+        return $this->getVisits()->filter(fn(Visit $v) => $v->Active);
     }
 
     public function getNotes(): ExtendedCollection
@@ -157,7 +141,7 @@ class Group
     public function getFutureVisits(): ExtendedCollection
     {
         return $this->getVisits()->filter(
-            fn(Visit $v) => $v->isAfterToday() && $v->isActive()
+            fn(Visit $v) => $v->isAfterToday() && $v->Active
         );
     }
 

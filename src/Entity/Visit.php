@@ -27,7 +27,8 @@ class Visit
 
     #[RunOnChange(isAssociative: true)]
     #[ORM\ManyToOne(inversedBy: "Visits")]
-    public protected(set) ?Group $Group;
+    #[ConvertToEntityFirst]
+    public ?Group $Group;
 
     #[ORM\Column]
     #[RunOnChange]
@@ -72,6 +73,10 @@ class Visit
         set(int|bool $status) => (bool) $status;
     }
 
+    public bool $Active {
+        get => $this->Status;
+    }
+
     #[ORM\Column(type: Types::SMALLINT)]
     public int $BusStatus = 0 {
         set(int|bool $busStatus) => (int) $busStatus;
@@ -98,13 +103,6 @@ class Visit
             $s .= ': ' . $this->Group?->Name;
         }
         return $s;
-    }
-
-
-    #[ConvertToEntityFirst]
-    public function setGroup(?Group $Group): void
-    {
-        $this->Group = $Group;
     }
 
     public function belongsToGroup(): bool
@@ -137,19 +135,9 @@ class Visit
         $this->Colleagues->removeElement($user);
     }
 
-    public function isConfirmed(): bool
-    {
-        return $this->Confirmed;
-    }
-
     public function hasCustomTime(): bool
     {
         return !empty($this->Time);
-    }
-
-    public function isActive(): bool
-    {
-        return $this->Status;
     }
 
     public function BusIsAtLeastBooked(): bool
@@ -159,7 +147,7 @@ class Visit
 
     public function needsBus(): bool
     {
-        if (!$this->belongsToGroup() || !$this->isActive()) {
+        if (!$this->Active || !$this->belongsToGroup()) {
             return false;
         }
         return $this->Group?->School->needsBus($this->Topic->Location);

@@ -46,7 +46,8 @@ class User implements UserInterface
     }
 
     #[ORM\ManyToOne(inversedBy: "Users")]
-    public private(set) School $School;
+    #[ConvertToEntityFirst]
+    public School $School;
 
     #[ORM\Column(type: Types::JSON)]
     protected array $Roles = [];
@@ -58,6 +59,10 @@ class User implements UserInterface
     #[ORM\Column]
     #[RunOnChange]
     public bool $Status = true;  // means active
+
+    public bool $Active {
+        get => $this->Status;
+    }
 
     #[ORM\Column]
     protected \DateTime $Created;
@@ -108,12 +113,6 @@ class User implements UserInterface
     public function hasMobil(): bool
     {
         return !empty($this->Mobil);
-    }
-
-    #[ConvertToEntityFirst]
-    public function setSchool(School $School): void
-    {
-        $this->School = $School;
     }
 
     public function hasSameSchoolAs(self $user): bool
@@ -171,11 +170,6 @@ class User implements UserInterface
         return $this->Acronym;
     }
 
-    public function isActive(): bool
-    {
-        return $this->Status;
-    }
-
     public function getCreated(): Carbon
     {
         return Carbon::instance($this->Created);
@@ -188,7 +182,7 @@ class User implements UserInterface
 
     public function getActiveGroups(): ExtendedCollection
     {
-        return $this->getGroups()->filter(fn(Group $g) => $g->isActive());
+        return $this->getGroups()->filter(fn(Group $g) => $g->Active);
     }
 
     public function getRecords(): ExtendedCollection
@@ -214,7 +208,7 @@ class User implements UserInterface
     public function hasActiveGroupInSegment(Segment $segment): bool
     {
         return $this->getGroups()
-            ->filter(fn(Group $g) => $g->isActive() && $g->isSegment($segment))
+            ->filter(fn(Group $g) => $g->Active && $g->belongsToSegment($segment))
             ->isNotEmpty();
     }
 

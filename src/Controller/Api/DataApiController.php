@@ -15,6 +15,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use ReflectionNamedType;
+use ReflectionType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -178,10 +179,9 @@ class DataApiController extends AbstractController
 
     public function updateSingleEntity($e, array $data = []): void
     {
-        foreach ($data as $attribute => $newValue) {
-            $setMethod = 'set' . ucfirst($attribute);
-            $newValue = $this->convertToEntityIfNecessary($e, $setMethod, $newValue);
-            $e->$setMethod($newValue);
+        foreach ($data as $property => $newValue) {
+            $newValue = $this->convertToEntityIfNecessary($e, $property, $newValue);
+            $e->$property = ($newValue);
         }
         $this->em->persist($e);
     }
@@ -200,25 +200,23 @@ class DataApiController extends AbstractController
         return new JsonResponse((array) $data);
     }
 
-    private function convertToEntityIfNecessary($e, string $setMethod, $value): mixed
+    private function convertToEntityIfNecessary($e, string $propertyName, $value): mixed
     {
         $reflector = new \ReflectionClass($e);
-        $method = $reflector->getMethod($setMethod);
-        $attributes = $method->getAttributes(ConvertToEntityFirst::class);
+        $property = $reflector->getProperty($propertyName);
+        $attributes = $property->getAttributes(ConvertToEntityFirst::class);
         if (empty($attributes)) {
             return $value;
         }
-        $parameter = $method->getParameters()[0];
-        /** @var ReflectionNamedType $type */
-        $type = $parameter->getType();
+        $typeName = $property->getType()->getName();
 
-        if (is_object($value) && \str_ends_with(get_class($value), $type->getName())) {  // this covers both the FQCN and the short version
+        if (is_object($value) && \str_ends_with(get_class($value), $typeName)) {  // this covers both the FQCN and the short version
             return $value;
         }
 
-        $entity = $this->em->find($type->getName(), $value);
+        $entity = $this->em->find($typeName, $value);
         if (empty($entity)) {
-            throw new \RuntimeException('An entity of the type ' . $type->getName() . ' and id ' . $value . ' does not exist');
+            throw new \RuntimeException('An entity of the type ' . $typeName . ' and id ' . $value . ' does not exist');
         }
 
         return $entity;
