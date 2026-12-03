@@ -62,7 +62,7 @@ class DataApiController extends AbstractController
         Request $request,
     ): JsonResponse
     {
-        $data = $request->getPayload()->all('data');
+        $data = $request->getPayload()->all('user');
         /** @var User $requestingUser  */
         $requestingUser = $this->security->getUser();
 

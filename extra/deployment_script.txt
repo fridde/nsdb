@@ -3,7 +3,7 @@ fish
 set PROJECT_NAME nsdb
 loadini ~/projekt/\$PROJECT_NAME/.env.local
 
-cd ~/projekt/$PROJECT_NAME
+cd ~/projekt/\$PROJECT_NAME
 sf-dmm
 
 build_outlook_interactor
