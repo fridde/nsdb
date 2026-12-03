@@ -76,3 +76,10 @@ yarn-error.log
 /deployment.php
 /data/bus_routes.json
 data/all_people.txt
+/.junie/
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+/.junie/

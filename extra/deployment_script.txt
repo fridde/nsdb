@@ -1,7 +1,7 @@
+fish
 ## SET VARIABLES
-
 set PROJECT_NAME nsdb
-loadini ~/projekt/$PROJECT_NAME/.env.local
+loadini ~/projekt/\$PROJECT_NAME/.env.local
 
 cd ~/projekt/$PROJECT_NAME
 sf-dmm
@@ -20,26 +20,26 @@ git push
 
 # winphp ./vendor/bin/phpunit
 
-mkdir -p $STAGING && cd $STAGING
+mkdir -p \$STAGING && cd \$STAGING
 
-archive_project $PROJECT_NAME
+archive_project \$PROJECT_NAME
 check_max_nr_of_files 15
 
-git clone $GITHUB --depth=1 && cd $PROJECT_NAME
+git clone \$GITHUB --depth=1 && cd \$PROJECT_NAME
 
-cp ~/projekt/$PROJECT_NAME/{.env.prod.local,deployment.php} .
+cp ~/projekt/\$PROJECT_NAME/{.env.prod.local,deployment.php} .
 
 echo 'APP_ENV=prod' > .env.local
 
 
-cd ~/projekt/$PROJECT_NAME
+cd ~/projekt/\$PROJECT_NAME
 ## start_win_nodejs
 npm run build
 cons assets:install
 
-cp -r public/{build,bundles} $STAGING/$PROJECT_NAME/public
+cp -r public/{build,bundles} \$STAGING/\$PROJECT_NAME/public
 
-cd $STAGING/$PROJECT_NAME
+cd \$STAGING/\$PROJECT_NAME
 
 deployment deployment.php
 

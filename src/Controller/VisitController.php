@@ -29,11 +29,11 @@ class VisitController extends AbstractController
         $visitRepo = $this->rc->getVisitRepo();
         if($visit === null){
             $visits = $visitRepo->findTodaysVisits();
-            if(count($visits) > 1){
+            if($visits->count() > 1){
                 return $this->render('rate_visit_overview.html.twig', ['visits' => $visits]);
             }
-            if(count($visits) === 1){
-                $visit = $visits[0];
+            if($visits->count() === 1){
+                $visit = $visits->first();
             }
         }
 

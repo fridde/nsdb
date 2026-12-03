@@ -226,21 +226,6 @@ class Update {
         ajax.send();
     };
 
-    static saveMultiAccessUserSchools = e => {
-        const userId = $(e.target).data("user-id");
-        const schools = $(e.target)
-            .find("option:selected")
-            .map((i, el) => $(el).val())
-            .get();
-        const ajax = Ajax.createNew()
-            .setUrl("/api/save-multi-access-user/" + userId)
-            .addToData("schools", schools.join())
-            .setSuccessHandler(Response.showUpdateToast);
-
-        this.cancelAllTimeOuts();
-        this.addTimeOutId(setTimeout(ajax.send, 3000));
-    };
-
     static changeNextSchoolAdminMailDate = e => {
         const ajax = Ajax.createNew()
             .setUrl("/api/change-editable-setting")

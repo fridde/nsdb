@@ -18,7 +18,30 @@ class UserRepository extends EntityRepository
     #[FilterMethod('school')]
     public function hasSchool(School $school): self
     {
-        return $this->addAndFilter('School', $school);
+        // Criteria cannot filter on a ManyToMany relation, so the ids of the users
+        // having this school as an extra school are fetched first.
+        $extraSchoolUserIds = array_column(
+            $this->createQueryBuilder('u')
+                ->select('u.id')
+                ->innerJoin('u.ExtraSchools', 'es')
+                ->where('es.id = :school')
+                ->setParameter('school', $school->id)
+                ->getQuery()
+                ->getScalarResult(),
+            'id'
+        );
+
+        $this->setCriteriaIfNotSet();
+        $expr = Criteria::expr();
+        $condition = $expr->eq('School', $school);
+        if (!empty($extraSchoolUserIds)) {
+            $condition = array_map('intval', $extraSchoolUserIds)
+                    |> (fn($x) => $expr->in('id', $x))
+                    |> (fn($x) => $expr->orX($condition, $x));
+        }
+        $this->criteria->andWhere($condition);
+
+        return $this;
     }
 
     public function orderedBy(array $fields = ['FirstName', 'LastName']): self
@@ -54,24 +77,24 @@ class UserRepository extends EntityRepository
             ->filter(fn(User $u) => $u->hasRole(Role::SCHOOL_ADMIN));
     }
 
-    public function getClosestMatch(ExtendedCollection $allUsers, string $completeName): ?User
-    {
-        $shortest = 999;
-        $closest = $allUsers->first();
-
-        foreach($allUsers as $user){
-            /** @var User $user  */
-            $distance = levenshtein($completeName, $user->FullName);
-            if($distance < $shortest){
-                $closest = $user;
-                $shortest = $distance;
-            }
-            if($shortest === 0){
-                break;
-            }
-        }
-        return $closest;
-    }
+//    public function getClosestMatch(ExtendedCollection $allUsers, string $completeName): ?User
+//    {
+//        $shortest = 999;
+//        $closest = $allUsers->first();
+//
+//        foreach($allUsers as $user){
+//            /** @var User $user  */
+//            $distance = levenshtein($completeName, $user->FullName);
+//            if($distance < $shortest){
+//                $closest = $user;
+//                $shortest = $distance;
+//            }
+//            if($shortest === 0){
+//                break;
+//            }
+//        }
+//        return $closest;
+//    }
 
 
 

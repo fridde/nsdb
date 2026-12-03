@@ -29,6 +29,23 @@
                     {% endif %}
                 </ul>
             </div>
+            {% if app.user.Schools|length > 1 %}
+                <div class="dropdown me-3" id="school-switcher">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        <i class="fas fa-school mx-auto mb-1 bi"></i>
+                        {{ school.Name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% for s in app.user.Schools %}
+                            <li>
+                                <a class="dropdown-item{{ s.id == school.id ? ' active' : '' }}"
+                                   href="{{ path('school_overview', {school: s.id}) }}">{{ s.Name }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
             <a href="{{ path('app_logout') }}" class="nav-link">
                 <i class="fas fa-sign-out-alt mx-auto mb-1 bi"></i>
                 Logga ut</a>

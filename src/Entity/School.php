@@ -18,7 +18,7 @@ class School
 
     public const string NATURSKOLAN = 'natu';
 
-    #[ORM\Id, ORM\Column]
+    #[ORM\Id, ORM\Column(length: 255)]
     public string $id;
 
     #[ORM\Column]

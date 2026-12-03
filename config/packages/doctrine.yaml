@@ -6,6 +6,9 @@ doctrine:
         #port: '%env(DATABASE_PORT)%'
         #user: '%env(DATABASE_USER)%'
         #password: '%env(DATABASE_PASSWORD)%'
+        default_table_options:
+            charset: utf8mb4
+            collation: utf8mb4_unicode_ci
 
         types:
             datetime_immutable: \Carbon\Doctrine\DateTimeImmutableType

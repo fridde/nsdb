@@ -49,6 +49,10 @@ class User implements UserInterface
     #[ConvertToEntityFirst]
     public School $School;
 
+    /** Additional schools the user has the same access to as to the primary school (see $School) */
+    #[ORM\ManyToMany(targetEntity: School::class)]
+    protected Collection $ExtraSchools;
+
     #[ORM\Column(type: Types::JSON)]
     protected array $Roles = [];
 
@@ -65,7 +69,7 @@ class User implements UserInterface
     }
 
     #[ORM\Column]
-    protected \DateTime $Created;
+    public \DateTime $Created;
 
     #[ORM\OneToMany(targetEntity: Group::class, mappedBy: "User")]
     #[ORM\OrderBy(['Name' => 'ASC'])]
@@ -84,6 +88,7 @@ class User implements UserInterface
     {
         $this->Created = Carbon::now();
 
+        $this->ExtraSchools = new ExtendedCollection();
         $this->Visits = new ExtendedCollection();
         $this->Groups = new ExtendedCollection();
         $this->Notes = new ExtendedCollection();
@@ -115,9 +120,43 @@ class User implements UserInterface
         return !empty($this->Mobil);
     }
 
+    /** The primary school first, followed by all extra schools */
+    public array $Schools {
+        get => [$this->School, ...$this->ExtraSchools->getValues()];
+    }
+
+    public function hasAccessToSchool(School $school): bool
+    {
+        return array_any($this->Schools, fn($ownSchool) => $ownSchool->equals($school));
+
+    }
+
     public function hasSameSchoolAs(self $user): bool
     {
-        return $this->School->equals($user->School);
+        return array_any($user->Schools, fn($school) => $this->hasAccessToSchool($school));
+
+    }
+
+    public function getExtraSchools(): ExtendedCollection
+    {
+        return ExtendedCollection::create($this->ExtraSchools);
+    }
+
+    public function addExtraSchool(School $school): void
+    {
+        if ($this->hasAccessToSchool($school)) {
+            return;
+        }
+        $this->ExtraSchools->add($school);
+    }
+
+    public function removeExtraSchool(School $school): void
+    {
+        foreach ($this->ExtraSchools as $key => $extraSchool) {
+            if ($extraSchool->equals($school)) {
+                $this->ExtraSchools->remove($key);
+            }
+        }
     }
 
     public function addRole(string $role): void

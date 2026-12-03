@@ -104,7 +104,7 @@ class TaskManager
 
         foreach ($class->getMethods() as $method) {
             /** @var ReflectionAttribute $att */
-            $att = array_values($method->getAttributes(TaskMethod::class))[0] ?? null;
+            $att = array_first($method->getAttributes(TaskMethod::class));
 
             if ($att !== null) {
                 /** @var TaskMethod $taskMethod */

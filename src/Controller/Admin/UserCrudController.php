@@ -37,6 +37,7 @@ class UserCrudController extends AbstractCrudController
             ArrayField::new('Roles'),  //->setChoices($this->getUserRoleLabels()),
             BooleanField::new('Status')->renderAsSwitch(),
             AssociationField::new('School'),
+            AssociationField::new('ExtraSchools')->setFormTypeOption('by_reference', false),
             TextField::new('Acronym')->setMaxLength(3),
 
         ];
@@ -47,6 +48,7 @@ class UserCrudController extends AbstractCrudController
         return $filters
             ->add('FirstName')
             ->add('School')
+            ->add('ExtraSchools')
             ->add(ArrayFilter::new('Roles'))
             ;
     }

@@ -38,7 +38,7 @@ class UpdateSubscriber
     public function postPersist(LifecycleEventArgs $args): void
     {
         $rClass = new \ReflectionClass($args->getObject());
-        $attribute = array_values($rClass->getAttributes(RunOnCreation::class))[0] ?? null;
+        $attribute = array_first($rClass->getAttributes(RunOnCreation::class));
         if($attribute === null){
             return;
         }
@@ -55,7 +55,7 @@ class UpdateSubscriber
         $rClass = new \ReflectionClass($args->getObject());
 
         foreach ($rClass->getProperties() as $property) {
-            $attribute = array_values($property->getAttributes(RunOnChange::class))[0] ?? null;
+            $attribute = array_first($property->getAttributes(RunOnChange::class));
             $propertyName = $property->getName();
             if (
                 $attribute !== null

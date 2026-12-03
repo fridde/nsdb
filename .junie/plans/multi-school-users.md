@@ -151,7 +151,7 @@ Add unit tests for the `User` helpers and `SameSchoolVoter`. Add a repository te
 
 # Delivery Steps
 
-###   Step 1: Add ExtraSchools relation to User with migration and data move
+### ✓ Step 1: Add ExtraSchools relation to User with migration and data move
 A user can hold extra schools in the database, and existing legacy settings are copied into it.
 
 - Add the ManyToMany `ExtraSchools` (join table `user_extra_schools`) to `src/Entity/User.php`, initialised in `__construct`.
@@ -161,7 +161,7 @@ A user can hold extra schools in the database, and existing legacy settings are 
 - Move the entries of `users_with_access_to_multiple_schools` into the relation with a one-off migration or command, then delete that command.
 - Add unit tests for the `User` helpers.
 
-###   Step 2: Make access checks and user lists respect all schools
+### ✓ Step 2: Make access checks and user lists respect all schools
 Authorization and school pages treat primary and extra schools equally.
 
 - Update `SameSchoolVoter::hasRightSchool` to use `hasAccessToSchool` / `hasSameSchoolAs` for the School, Visit, Group and User subjects.
@@ -170,14 +170,14 @@ Authorization and school pages treat primary and extra schools equally.
 - Check `SchoolPageController` and `UserRepository` line ~40 against the new behaviour.
 - Add voter and repository tests.
 
-###   Step 3: Add school switcher and admin editing of extra schools
+### ✓ Step 3: Add school switcher and admin editing of extra schools
 Multi-school users can switch schools, and super admins can assign extra schools.
 
 - Add a school dropdown to `templates/header.html.twig`. It is shown only when the user has more than one school, links to `school_overview`, and highlights the current school.
 - Add `AssociationField::new('ExtraSchools')` to `src/Controller/Admin/UserCrudController.php`.
 - Leave `IndexController` redirecting to the primary school.
 
-###   Step 4: Remove legacy multi-access settings code
+### ✓ Step 4: Remove legacy multi-access settings code
 No code or config for `users_with_access_to_multiple_schools` remains.
 
 - Delete `AdminApiController::saveMultiAccessUser`.

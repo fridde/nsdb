@@ -24,9 +24,9 @@ earliest_confirmable_date
                                     <select class="editable form-control user-selector" data-attribute="User"
                                             id="{{ selector_id }}">
                                         {% for user in users %}
-                                            <option value="{{ user.id }}"{% if user.id == group.user.id %} selected{% endif %}>{{ user.fullname }}</option>
+                                            <option value="{{ user.id }}"{% if user.id == group.User.id %} selected{% endif %}>{{ user.FullName }}</option>
                                         {% endfor %}
-                                        {% if (not group.user) or (not group.user.isActive) %}
+                                        {% if (not group.User) or (not group.User.Active) %}
                                             <option value="" selected>--- Ingen ---</option>
                                         {% endif %}
                                     </select>
@@ -34,19 +34,19 @@ earliest_confirmable_date
                                     {% set slider_id = "nrstudents_" ~ group.id %}
                                     {% set slider_indicator_id = slider_id ~ "_indicator" %}
                                     <label for="{{ slider_id }}" class="form-label">Antal elever: <span
-                                                id="{{ slider_indicator_id }}">{{ group.numberstudents }}</span></label>
+                                                id="{{ slider_indicator_id }}">{{ group.NumberStudents }}</span></label>
                                     <input type="range" class="form-range" id="{{ slider_id }}"
-                                           value="{{ group.numberstudents }}" min="5" max="35"
+                                           value="{{ group.NumberStudents }}" min="5" max="35"
                                            data-indicator="{{ slider_indicator_id }}"
                                            data-attribute="NumberStudents">
 
                                     {% set info_id = "info_" ~ group.id %}
                                     <label class="form-label" for="{{ info_id }}">Information om gruppen</label>
                                     <textarea class="editable form-control" data-attribute="Info" id="{{ info_id }}"
-                                              rows="4">{{ group.info }}</textarea>
+                                              rows="4">{{ group.Info }}</textarea>
                                 </div>
                             </div>
-                            {% if group.visits %}
+                            {% if group.Visits %}
                                 <ul class="list-group list-group-flush">
                                     {% for visit in group.ActiveVisits %}
                                         {% set li_classes = "list-group-item" %}
@@ -54,7 +54,7 @@ earliest_confirmable_date
                                         <li class="{{ li_classes }}">{{ visit.DateString }}: <a
                                                     href="{{ visit.Topic.Url }}">{{ visit.Topic.ShortName }}</a>
                                             {% if visit.Date >= today %}
-                                                {% if visit.isConfirmed %}
+                                                {% if visit.Confirmed %}
                                                     <span class="bg-success fw-light ms-3 px-2 rounded text-light">
                                                         <i class="fas fa-check"></i>
                                                         Bekräftad!</span>

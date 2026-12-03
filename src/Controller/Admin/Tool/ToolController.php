@@ -319,12 +319,6 @@ class ToolController extends DashboardController
     {
         $data['next_school_admin_mail'] = $settings->get('next_school_admin_mail');
 
-        $data['users_with_access_to_multiple_schools'] = $settings->get('users_with_access_to_multiple_schools') ?? [];
-        $data['users'] = $this->rc->getUserRepo()
-            ->isActive()->getMatching()
-            ->withKey(fn(User $u) => $u->id);
-        $data['schools'] = $this->rc->getSchoolRepo()->getActiveSchools();
-
         return $data;
     }
 

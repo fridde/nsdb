@@ -11,6 +11,7 @@ use App\Entity\School;
 use App\Entity\Topic;
 use App\Entity\User;
 use App\Entity\Visit;
+use App\Enums\Segment;
 use App\Repository\UserRepository;
 use App\Repository\VisitRepository;
 use DateTime;
@@ -27,7 +28,9 @@ class AppFixtures extends Fixture
     private static array $specialCases = [
         'CalendarEvent' => ['_Location'],
         'User' => ['Roles'],
-        'Visit' => ['Colleagues']
+        'Visit' => ['Colleagues'],
+        'Topic' => ['Segment'],
+        'Group' => ['Segment']
     ];
 
     private static array $convertToEntity = [
@@ -122,14 +125,20 @@ class AppFixtures extends Fixture
         return $u;
     }
 
-    private function createTopic(): Topic
+    private function createTopic(array $row): Topic
     {
-        return new Topic();
+        $t = new Topic();
+        $t->Segment = Segment::tryFrom($row['SegmentString']);
+
+        return $t;
     }
 
-    private function createGroup(): Group
+    private function createGroup(array $row): Group
     {
-        return new Group();
+        $g = new Group();
+        $g->Segment = Segment::tryFrom($row['SegmentString']);
+
+        return $g;
     }
 
     private function createVisit(): Visit
@@ -183,8 +192,7 @@ class AppFixtures extends Fixture
             if (in_array($header, self::$convertToDate, true)) {
                 $value = empty($value) ? null : new DateTime($value);
             }
-            $setterMethod = 'set' . ucfirst($header);
-            $object->$setterMethod($value);
+            $object->$header = $value;
         }
     }
 

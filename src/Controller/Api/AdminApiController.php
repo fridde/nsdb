@@ -94,7 +94,6 @@ class AdminApiController extends AbstractController
         /** @var User $submittingUser */
         $submittingUser = $this->getUser();
         $isAdmin = $submittingUser->hasRole(Role::SUPER_ADMIN);
-        $schoolId = $submittingUser->School->id;
         foreach ($payload['approvals'] as $value => $userIds) {
             if ($value === 'unsure') {
                 continue;
@@ -105,9 +104,10 @@ class AdminApiController extends AbstractController
                     // TODO: log this pretty weird error
                     continue;
                 }
-                if (!$isAdmin && $user->School->id !== $schoolId) {
-                    $f = 'The user\'s school "%s" was not the same as the submitter\'s school "%s". That\'s weird!';
-                    throw new \LogicException(sprintf($f, $user->School->id, $schoolId));
+                if (!$isAdmin && !$submittingUser->hasSameSchoolAs($user)) {
+                    $f = 'The user\'s school "%s" was not among the submitter\'s schools "%s". That\'s weird!';
+                    $submitterSchools = implode(', ', array_map(fn(School $s) => $s->id, $submittingUser->Schools));
+                    throw new \LogicException(sprintf($f, $user->School->id, $submitterSchools));
                 }
                 if ($value === 'no') {
                     $user->setStatus(0);
@@ -362,26 +362,6 @@ class AdminApiController extends AbstractController
         $this->rc->getEntityManager()->flush();
 
         return new JsonResponse(['groups_names_changed' => count($data)]);
-    }
-
-    #[Route('/api/save-multi-access-user/{user}')]
-    #[IsGranted(Role::SUPER_ADMIN)]
-    public function saveMultiAccessUser(
-        User $user,
-        Request $request,
-    ): JsonResponse
-    {
-        $payload = $request->getPayload()->all();
-        $schools = $payload['schools'] ?? '';
-        $schoolsArray = array_filter(explode(',', $schools));
-
-        $key = 'users_with_access_to_multiple_schools';
-        $users = $this->settings->get($key);
-
-        $users[$user->id] = $schoolsArray;
-        $this->settings->save($key, array_filter($users));
-
-        return new JsonResponse(['success' => true]);
     }
 
     #[Route('/api/change-editable-setting')]

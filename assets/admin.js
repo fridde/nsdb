@@ -47,11 +47,6 @@ $(document).ready(() => {
 
     $('#next_school_admin_mail').on('change', Update.changeNextSchoolAdminMailDate);
 
-    $('#multi-access-user-list select.school-selector')
-        .on('change', Update.saveMultiAccessUserSchools);
-
-    $('#add-multi-access-user-button').on('click', Edit.addMultiAccessUser);
-
     $('#lookup-profiles').on('click', Update.lookupProfiles);
 
 

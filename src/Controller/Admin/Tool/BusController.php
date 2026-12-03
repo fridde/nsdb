@@ -107,7 +107,9 @@ class BusController extends AbstractController
             return ['pax' => filter_var($part, FILTER_SANITIZE_NUMBER_INT)];
         }
         if (str_starts_with($part, 'Service starts:')) {
-            return ['date' => Carbon::create(trim(str_replace('Service starts:', '', $part)))];
+            return ['date' => str_replace('Service starts:', '', $part)
+                    |> trim(...)
+                    |> Carbon::create(...)];
         }
         if (str_starts_with($part, 'From:')) {
             $from = trim(explode(',', str_replace('From:', '', $part))[0]);
