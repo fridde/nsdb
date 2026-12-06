@@ -29,15 +29,15 @@ class User implements UserInterface
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    public ?string $FirstName;
+    public ?string $FirstName = null;
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    public ?string $LastName;
+    public ?string $LastName = null;
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    public ?string $Mobil;
+    public ?string $Mobil = null;
 
     #[ORM\Column(unique: true)]
     #[RunOnChange]
@@ -58,7 +58,7 @@ class User implements UserInterface
 
     #[ORM\Column(nullable: true)]
     #[RunOnChange]
-    public ?string $Acronym;
+    public ?string $Acronym = null;
 
     #[ORM\Column]
     #[RunOnChange]

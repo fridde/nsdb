@@ -54,7 +54,6 @@ class AdminApiController extends AbstractController
         private readonly DataApiController      $dataApiController,
         private readonly Settings               $settings,
         private readonly ChatterInterface       $chatter,
-        private readonly KernelInterface        $kernel,
         private readonly BusController          $busController
     )
     {
@@ -62,21 +61,27 @@ class AdminApiController extends AbstractController
 
     #[Route(
         '/api/register',
-        methods: ['POST']
+        methods: ['GET','POST']
     )]
-    #[IsGranted(Key::TYPE_ANON)]
+    #[IsGranted('PUBLIC_ACCESS')]
     public function registerUser(
         Request $request,
     ): JsonResponse
     {
-        $payload = $request->getPayload()->all();
-        $userData = $payload['user'];
-        $user = new User();
-        $this->dataApiController->updateSingleEntity($user, $userData);
+        $userData = $request->getPayload()->all('user');
 
-        if($this->rc->getUserRepo()->findOneByMail($user->Mail) instanceof User){
+
+        $mail = $userData['Mail'] ?? null;
+        if($this->rc->getUserRepo()->findOneByMail($mail) instanceof User){
             throw new AlreadySubmittedException('A user with this mail address already exists.');
         }
+        $user = new User();
+        $user->Mail = $mail;
+        $user->School = $this->rc->getSchoolRepo()->find($userData['School']);
+        $user->FirstName = $userData['FirstName'] ?? null;
+        $user->LastName = $userData['LastName'] ?? null;
+
+        $this->em->persist($user);
         $this->em->flush();
 
         $this->sendApprovalMessageForUser($user);
@@ -414,22 +419,14 @@ class AdminApiController extends AbstractController
             UrlGeneratorInterface::ABSOLUTE_URL
         );
 
-        $checkUrl = $this->generateUrl(
-            'tools_lookup_profile',
-            ['mail' => $user->Mail],
-            UrlGeneratorInterface::ABSOLUTE_URL
-        );
-
         $chatMessage = new ChatMessage('User approval');
 
-        $options = (new SlackOptions())
-            ->block((new SlackSectionBlock())
+        $options = new SlackOptions()
+            ->block(new SlackSectionBlock()
                 ->text($user->FullName . ' ('. $user->Mail . ') ansöker om behörighet för ' . $user->School->Name)
             )
             ->block(new SlackDividerBlock())
-            ->block((new SlackSectionBlock())->text('Kontrollera detta via' . $checkUrl))
-            ->block(new SlackDividerBlock())
-            ->block((new SlackSectionBlock())->text('Bekräfta sedan via ' . $approvalUrl));
+            ->block(new SlackSectionBlock()->text('Bekräfta via ' . $approvalUrl));
 
         $chatMessage->options($options);
 

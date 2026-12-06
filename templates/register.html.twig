@@ -6,15 +6,28 @@
 
 {% block content %}
     <div class="d-flex justify-content-center">
-        <div class="w-50" id="register-user" data-user="{{ user|json_encode }}">
-            <h1>Hej!</h1>
-            <label for="register-school-selector">Vilken skola tillhör du?</label>
-            <select id="register-school-selector">
-                {% for school in schools %}
-                    <option value="{{ school.id }}">{{ school.Name }}</option>
-                {% endfor %}
-            </select>
-            <button id="register-user-button" type="submit">Registrera</button>
+        <div class="col-12 col-md-8 col-lg-5 mt-4" id="register-user" data-user="{{ user|json_encode }}">
+            <h1 class="mb-4">Hej!</h1>
+
+            <div class="mb-3">
+                <label for="register-first-name" class="form-label">Förnamn</label>
+                <input type="text" class="form-control" id="register-first-name" name="FirstName" required>
+            </div>
+            <div class="mb-3">
+                <label for="register-last-name" class="form-label">Efternamn</label>
+                <input type="text" class="form-control" id="register-last-name" name="LastName" required>
+            </div>
+            <div class="mb-4">
+                <label for="register-school-selector" class="form-label">Vilken skola tillhör du?</label>
+                <select class="form-select" id="register-school-selector">
+                    {% for school in schools %}
+                        <option value="{{ school.id }}">{{ school.Name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="d-grid">
+                <button class="btn btn-primary" id="register-user-button" type="submit">Registrera</button>
+            </div>
         </div>
     </div>
 

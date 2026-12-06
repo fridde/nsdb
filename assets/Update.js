@@ -161,8 +161,19 @@ class Update {
     };
 
     static registerAsUser = e => {
+        const firstNameField = $("#register-first-name");
+        const lastNameField = $("#register-last-name");
+        for (const field of [firstNameField, lastNameField]) {
+            if (field.val().trim() === "") {
+                field[0].reportValidity();
+                return;
+            }
+        }
+
         const userData = $("#register-user").data("user");
-        userData["school"] = $("#register-user select").val();
+        userData["School"] = $("#register-user select").val();
+        userData["FirstName"] = firstNameField.val().trim();
+        userData["LastName"] = lastNameField.val().trim();
 
         Ajax.createNew()
             .setUrl("/api/register")
