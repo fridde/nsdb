@@ -104,9 +104,9 @@ trait Filterable
         $sortedOrders = [];
         foreach($orders as $field => $direction){
             if(in_array($direction, [Order::Ascending->value, Order::Descending->value], true)) {
-                $sortedOrders[$field] = $direction;
+                $sortedOrders[$field] = Order::from($direction);
             } else {
-                $sortedOrders[$direction] = Order::Ascending->value; // default value
+                $sortedOrders[$direction] = Order::Ascending; // default value
             }
         }
 

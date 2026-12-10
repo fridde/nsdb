@@ -11,6 +11,7 @@ import Update from "./Update";
 import datepickerSettings from "./datepicker";
 import DistributeVisits from "./DistributeVisits";
 import BatchEdit from "./BatchEdit";
+import VisualCalendar from "./VisualCalendar";
 
 import './styles/admin.css';
 import Edit from "./Edit";
@@ -65,6 +66,19 @@ $(document).ready(() => {
         $('#increase-segment-action').on('click', BE.increaseSegment);
         $('#rename-to-parts-action').on('click', BE.renameToParts);
         $('#save-visible-action').on('click', BE.openSaveModal);
+    }
+
+    if($('#visual-calendar').length){  // == exists
+        const VC = new VisualCalendar();
+
+        $('#message-send-button').on('click', VC.parse);
+        $('#visual-calendar-table').on('change', '.type-select', VC.onTypeChange);
+        $('#visual-calendar-save-button').on('click', VC.save);
+        $('#visual-calendar-persist-button').on('click', VC.persist);
+        $('#visual-calendar-confirm-persist-button').on('click', VC.persistVisits);
+        $('#visual-calendar-other-csv-button').on('click', VC.downloadOtherCsv);
+        $('#visual-calendar-status-button').on('click', VC.saveStatus);
+        $('#visual-calendar-diff-button').on('click', VC.diffStatus);
     }
 
 });

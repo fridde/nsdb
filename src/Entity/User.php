@@ -60,6 +60,14 @@ class User implements UserInterface
     #[RunOnChange]
     public ?string $Acronym = null;
 
+    public ?string $AcronymLetter {
+        get => array_last(explode(':', $this->Acronym ?? '0:'));
+    }
+
+    public int $AcronymNumber {
+        get => (int)array_first(explode(':', $this->Acronym ?? '0:'));
+    }
+
     #[ORM\Column]
     #[RunOnChange]
     public bool $Status = true;  // means active

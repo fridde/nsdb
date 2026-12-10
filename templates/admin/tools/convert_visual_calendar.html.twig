@@ -1,16 +1,112 @@
 {% extends 'admin/admin_base.html.twig' %}
 
-{% block page_title 'Meddelande' %}
+{% block page_title 'Pluppkalender' %}
 
 {% block admin_page_content %}
 
-    <div class="container-md mt-3">
+    <div id="visual-calendar" class="container-md mt-3">
+        <template id="visual-calendar-topics" data-topics="{{ topics|json_encode }}"></template>
+        <template id="visual-calendar-mapping" data-mapping="{{ mapping|json_encode }}"></template>
+
         <div class="mb-3">
-            <label for="message-textarea" class="form-label">Meddelande</label>
+            <label for="message-textarea" class="form-label">Pluppkalender (JSON)</label>
             <textarea id="message-textarea" class="form-control" rows="10"></textarea>
         </div>
         <button type="button" id="message-send-button" class="btn btn-primary">
-            <i class="fas fa-paper-plane"></i> Send
+            <i class="fas fa-file-import"></i> Läs in
         </button>
+
+        <div id="visual-calendar-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
+
+        <table id="visual-calendar-table" class="table mt-3 d-none">
+            <thead>
+            <tr>
+                <th>Värde</th>
+                <th>Typ</th>
+                <th>Val</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="visual-calendar-warnings" class="alert alert-warning mt-3 d-none" role="alert"></div>
+
+        <table id="visual-calendar-result-table" class="table mt-3 d-none">
+            <thead>
+            <tr>
+                <th>Vecka/dag</th>
+                <th>Ämne</th>
+                <th>Antal grupper</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="visual-calendar-result-note" class="alert alert-success mt-3 d-none" role="alert">
+            Inga avvikelser
+        </div>
+
+        <h5 id="visual-calendar-diff-title" class="mt-4 d-none">
+            Skillnader mot <span id="visual-calendar-diff-filename"></span>
+        </h5>
+
+        <table id="visual-calendar-diff-table" class="table mt-3 d-none">
+            <thead>
+            <tr>
+                <th>Datum</th>
+                <th>Person</th>
+                <th>Ändring</th>
+                <th>Från</th>
+                <th>Till</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="visual-calendar-diff-note" class="alert alert-success mt-3 d-none" role="alert">
+            Inga skillnader
+        </div>
+
+        <div class="btn-group mt-3" role="group" aria-label="Pluppkalender">
+            <button type="button" id="visual-calendar-save-button" class="btn btn-success d-none">
+                <i class="fas fa-save"></i> Spara färgkoderna
+            </button>
+
+            <button type="button" id="visual-calendar-persist-button" class="btn btn-primary">
+                <i class="fas fa-database"></i> Spara besök
+            </button>
+
+            <button type="button" id="visual-calendar-other-csv-button" class="btn btn-secondary">
+                <i class="fas fa-file-csv"></i> Ladda ner kalender (Other)
+            </button>
+
+            <button type="button" id="visual-calendar-status-button" class="btn btn-info">
+                <i class="fas fa-file-export"></i> Spara pluppkalenderns status
+            </button>
+
+            <button type="button" id="visual-calendar-diff-button" class="btn btn-warning">
+                <i class="fas fa-code-compare"></i> Jämför med senaste status
+            </button>
+        </div>
+    </div>
+
+    <div id="visual-calendar-confirm-modal" class="modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Spara besök</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Är du säker att du vill lägga till alla dessa besök?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Avbryt</button>
+                    <button type="button" id="visual-calendar-confirm-persist-button" class="btn btn-primary">
+                        Spara besök
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}

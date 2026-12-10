@@ -15,13 +15,23 @@ use App\Enums\Segment;
 use App\Kernel;
 use App\Message\MessageBuilder;
 use App\Settings;
+use App\Utils\VisualCalendarDayAnalyzer;
+use App\Utils\VisualCalendarKeyParser;
+use App\Utils\VisualCalendarOtherEventCollector;
+use App\Utils\VisualCalendarStatusDiffer;
+use App\Utils\VisualCalendarStatusExporter;
+use App\Utils\VisualCalendarVisitPlanner;
 use Carbon\Carbon;
 use DateTime;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\Encoder\CsvEncoder;
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
@@ -308,9 +318,379 @@ class ToolController extends DashboardController
 
     #[Route('/admin/convert-visual-calendar', name: 'tools_convert_visual_calendar')]
     #[Template('admin/tools/convert_visual_calendar.html.twig')]
-    public function message(): array
+    public function message(Settings $settings): array
     {
-        return [];
+        $topics = $this->rc->getTopicRepo()->getActiveTopics()
+            ->sortByFunction(function (Topic $t1, Topic $t2) {
+                return ($t1->Segment?->getOrder() ?? 0) <=> ($t2->Segment?->getOrder() ?? 0)
+                    ?: $t1->VisitOrder <=> $t2->VisitOrder;
+            });
+
+        $data['topics'] = array_values($topics->map(fn(Topic $t) => [
+            'id' => $t->id,
+            'label' => $this->topicLabel($t),
+        ])->toArray());
+
+        $path = $this->getVisualCalendarPath($settings);
+        $mapping = file_exists($path) ? json_decode(file_get_contents($path), true) : null;
+        $data['mapping'] = is_array($mapping) ? $mapping : new \stdClass();
+
+        return $data;
+    }
+
+    #[Route('/admin/convert-visual-calendar/save', name: 'tools_save_visual_calendar', methods: ['POST'])]
+    public function saveVisualCalendarMapping(Request $request, Settings $settings): JsonResponse
+    {
+        try {
+            $mapping = $this->parseMappingPayload($request->getPayload()->get('mapping'));
+            [$entries, $days] = $this->parseSourcePayload((string) $request->getPayload()->get('source', ''));
+        } catch (InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+
+        $adjustments = [];
+        $warnings = [];
+
+        $json = json_encode($mapping ?: new \stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        new Filesystem()->dumpFile($this->getVisualCalendarPath($settings), $json);
+
+        if ($days !== []) {
+            $topicsById = $this->loadTopicsById($mapping);
+
+            foreach ($days as $date => $assignments) {
+                array_push(
+                    $adjustments,
+                    ...$this->processDay(Carbon::parse($date), $assignments, $mapping, $topicsById, $warnings)
+                );
+            }
+        }
+
+        return new JsonResponse([
+            'saved' => count($mapping),
+            'entries' => $entries,
+            'days' => array_map(fn(array $assignments) => (object) $assignments, $days),
+            'adjustments' => $adjustments,
+            'warnings' => $warnings,
+        ]);
+    }
+
+    #[Route('/admin/convert-visual-calendar/persist', name: 'tools_persist_visual_calendar', methods: ['POST'])]
+    public function persistVisualCalendarVisits(Request $request, EntityManagerInterface $em): JsonResponse
+    {
+        try {
+            $mapping = $this->parseMappingPayload($request->getPayload()->get('mapping'));
+            [, $days] = $this->parseSourcePayload((string) $request->getPayload()->get('source', ''));
+        } catch (InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+
+        if ($days === []) {
+            return new JsonResponse(['error' => 'Inga dagar att spara'], 400);
+        }
+
+        $overrides = json_decode((string) $request->getPayload()->get('overrides', '{}'), true);
+        if (!is_array($overrides)) {
+            return new JsonResponse(['error' => 'Invalid overrides'], 400);
+        }
+
+        $topicsById = $this->loadTopicsById($mapping);
+        $warnings = [];
+        $created = 0;
+
+        foreach ($days as $date => $assignments) {
+            $plan = VisualCalendarVisitPlanner::planDay(Carbon::parse($date), $assignments, $mapping, $topicsById, $overrides, $warnings);
+
+            foreach ($plan as $row) {
+                $users = $this->loadUsersByIds($row['user_ids']);
+                $topic = $topicsById[$row['topic_id']];
+
+                for ($i = 0; $i < $row['nr_of_visits']; $i++) {
+                    $visit = new Visit();
+                    $visit->Date = $row['date'];
+                    $visit->Topic = $topic;
+                    foreach ($users as $user) {
+                        $visit->addColleague($user);
+                    }
+                    $em->persist($visit);
+                    $created++;
+                }
+            }
+        }
+
+        $em->flush();
+
+        return new JsonResponse([
+            'created' => $created,
+            'warnings' => $warnings,
+        ]);
+    }
+
+    #[Route('/admin/convert-visual-calendar/save-status', name: 'tools_save_visual_calendar_status', methods: ['POST'])]
+    public function saveVisualCalendarStatus(Request $request, Settings $settings): JsonResponse
+    {
+        try {
+            $mapping = $this->parseMappingPayload($request->getPayload()->get('mapping'));
+            [, $days] = $this->parseSourcePayload((string) $request->getPayload()->get('source', ''));
+        } catch (InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+
+        if ($days === []) {
+            return new JsonResponse(['error' => 'Inga dagar att spara'], 400);
+        }
+
+        $warnings = [];
+        $rows = VisualCalendarStatusExporter::buildRows($days, $mapping, $warnings);
+
+        $filename = Carbon::now()->format('Y-m-d_H-i-s') . '.json';
+        (new Filesystem())->dumpFile(
+            $this->getVisualCalendarStatusDir($settings) . '/' . $filename,
+            VisualCalendarStatusExporter::toJson($rows)
+        );
+
+        return new JsonResponse([
+            'filename' => $filename,
+            'rows' => count($rows),
+            'warnings' => $warnings,
+        ]);
+    }
+
+    #[Route('/admin/convert-visual-calendar/diff', name: 'tools_diff_visual_calendar_status', methods: ['POST'])]
+    public function diffVisualCalendarStatus(Request $request, Settings $settings): JsonResponse
+    {
+        try {
+            $mapping = $this->parseMappingPayload($request->getPayload()->get('mapping'));
+            [, $days] = $this->parseSourcePayload((string) $request->getPayload()->get('source', ''));
+        } catch (InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+
+        if ($days === []) {
+            return new JsonResponse(['error' => 'Inga dagar att jämföra'], 400);
+        }
+
+        $file = $this->getLatestVisualCalendarStatusFile($settings);
+        if ($file === null) {
+            return new JsonResponse(['error' => 'Det finns ingen sparad pluppkalender att jämföra med'], 400);
+        }
+
+        $previousRows = json_decode((string) file_get_contents($file), true);
+        if (!is_array($previousRows)) {
+            return new JsonResponse(['error' => 'Den senaste pluppkalendern kunde inte läsas'], 400);
+        }
+
+        $warnings = [];
+        $currentRows = VisualCalendarStatusExporter::buildRows($days, $mapping, $warnings);
+        $changes = VisualCalendarStatusDiffer::diff($currentRows, $previousRows);
+
+        $topicIds = [];
+        foreach ($mapping as $entry) {
+            if (($entry['type'] ?? null) === 'topic') {
+                $topicIds[(int) $entry['topic_id']] = (int) $entry['topic_id'];
+            }
+        }
+        foreach ($previousRows as $row) {
+            if (is_array($row) && isset($row[2]['topic'])) {
+                $topicIds[(int) $row[2]['topic']] = (int) $row[2]['topic'];
+            }
+        }
+        $topicsById = $this->loadTopicsByIds(array_values($topicIds));
+
+        $usersById = [];
+        foreach ($this->loadUsersByIds(array_values(array_unique(array_column($changes, 'user_id')))) as $user) {
+            $usersById[$user->id] = $user;
+        }
+
+        $result = [];
+        foreach ($changes as $change) {
+            $user = $usersById[$change['user_id']] ?? null;
+            if (!$user instanceof User) {
+                $warnings[] = 'Användaren med id ' . $change['user_id'] . ' finns inte';
+                $userLabel = '#' . $change['user_id'];
+            } else {
+                $userLabel = $user->FullName;
+            }
+
+            $result[] = [
+                'date' => $change['date'],
+                'label' => VisualCalendarDayAnalyzer::dateLabel(Carbon::parse($change['date'])),
+                'user_id' => $change['user_id'],
+                'user' => $userLabel,
+                'type' => $change['type'],
+                'from' => $this->statusLabel($change['from'], $topicsById, $change['date'], $warnings),
+                'to' => $this->statusLabel($change['to'], $topicsById, $change['date'], $warnings),
+            ];
+        }
+
+        return new JsonResponse([
+            'filename' => basename($file),
+            'changes' => $result,
+            'count' => count($result),
+            'warnings' => array_values(array_unique($warnings)),
+        ]);
+    }
+
+    #[Route('/admin/convert-visual-calendar/other-csv', name: 'tools_visual_calendar_other_csv', methods: ['POST'])]
+    public function downloadVisualCalendarOtherCsv(Request $request): JsonResponse
+    {
+        try {
+            $mapping = $this->parseMappingPayload($request->getPayload()->get('mapping'));
+            [, $days] = $this->parseSourcePayload((string) $request->getPayload()->get('source', ''));
+        } catch (InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+
+        $userIds = [];
+        foreach ($days as $assignments) {
+            foreach (array_keys($assignments) as $userId) {
+                $userIds[$userId] = $userId;
+            }
+        }
+
+        $usersById = [];
+        foreach ($this->loadUsersByIds(array_values($userIds)) as $user) {
+            $usersById[$user->id] = $user;
+        }
+
+        $warnings = [];
+        $rows = [];
+
+        foreach ($days as $date => $assignments) {
+            array_push(
+                $rows,
+                ...VisualCalendarOtherEventCollector::collect(Carbon::parse($date), $assignments, $mapping, $usersById, $warnings)
+            );
+        }
+
+        return new JsonResponse([
+            'filename' => 'other-categories.csv',
+            'csv' => VisualCalendarOtherEventCollector::toCsv($rows),
+            'warnings' => $warnings,
+        ]);
+    }
+
+    private function parseMappingPayload(?string $raw): array
+    {
+        $input = json_decode((string) $raw, true);
+        if (!is_array($input)) {
+            throw new InvalidArgumentException('Invalid mapping');
+        }
+
+        $mapping = [];
+        foreach ($input as $value => $entry) {
+            $type = $entry['type'] ?? null;
+            if ($type === 'topic' && isset($entry['topic_id'])) {
+                $mapping[(string) $value] = ['type' => 'topic', 'topic_id' => (int) $entry['topic_id']];
+            } elseif ($type === 'other') {
+                $mapping[(string) $value] = ['type' => 'other', 'text' => (string) ($entry['text'] ?? '')];
+            } else {
+                throw new InvalidArgumentException('Invalid entry for ' . $value);
+            }
+        }
+
+        return $mapping;
+    }
+
+    private function parseSourcePayload(string $sourceRaw): array
+    {
+        if (trim($sourceRaw) === '') {
+            return [[], []];
+        }
+
+        $source = json_decode($sourceRaw);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new InvalidArgumentException('Ogiltig JSON i källan: ' . json_last_error_msg());
+        }
+
+        if (!$source instanceof \stdClass) {
+            throw new InvalidArgumentException('Källan måste vara ett JSON-objekt');
+        }
+
+        $colleagues = $this->rc->getUserRepo()->getColleagues();
+        $entries = VisualCalendarKeyParser::parseSource((array) $source, $colleagues);
+        $days = VisualCalendarKeyParser::groupByDate($entries);
+
+        return [$entries, $days];
+    }
+
+    private function loadTopicsById(array $mapping): array
+    {
+        $topicIds = [];
+        foreach ($mapping as $entry) {
+            if (($entry['type'] ?? null) === 'topic') {
+                $topicIds[$entry['topic_id']] = $entry['topic_id'];
+            }
+        }
+
+        return $this->loadTopicsByIds(array_values($topicIds));
+    }
+
+    private function loadTopicsByIds(array $topicIds): array
+    {
+        $topicsById = [];
+        if ($topicIds !== []) {
+            foreach ($this->rc->getTopicRepo()->findBy(['id' => array_values($topicIds)]) as $topic) {
+                $topicsById[$topic->id] = $topic;
+            }
+        }
+
+        return $topicsById;
+    }
+
+    private function statusLabel(?array $state, array $topicsById, string $date, array &$warnings): ?string
+    {
+        if ($state === null) {
+            return null;
+        }
+
+        if (array_key_exists('topic', $state)) {
+            $topicId = (int) $state['topic'];
+            $topic = $topicsById[$topicId] ?? null;
+            if (!$topic instanceof Topic) {
+                $warnings[] = 'Ämnet med id ' . $topicId . ' finns inte för ' . $date;
+
+                return 'Ämne #' . $topicId;
+            }
+
+            return $this->topicLabel($topic);
+        }
+
+        if (array_key_exists('other', $state)) {
+            return (string) $state['other'];
+        }
+
+        return null;
+    }
+
+    private function getLatestVisualCalendarStatusFile(Settings $settings): ?string
+    {
+        $files = glob($this->getVisualCalendarStatusDir($settings) . '/*.json');
+        if ($files === false || $files === []) {
+            return null;
+        }
+
+        rsort($files, SORT_STRING);
+
+        return $files[0];
+    }
+
+    private function loadUsersByIds(array $userIds): array
+    {
+        if ($userIds === []) {
+            return [];
+        }
+
+        return $this->rc->getUserRepo()->findBy(['id' => array_values($userIds)]);
+    }
+
+    private function processDay(Carbon $date, array $assignments, array $mapping, array $topicsById, array &$warnings): array
+    {
+        return VisualCalendarDayAnalyzer::analyze($date, $assignments, $mapping, $topicsById, $warnings);
+    }
+
+    private function topicLabel(Topic $topic): string
+    {
+        return $topic->ShortName;
     }
 
     #[Route('/admin/extra-settings', name: 'tools_extra_settings')]
@@ -347,6 +727,16 @@ class ToolController extends DashboardController
 //        return $data ?? [];
 //    }
 
+
+    private function getVisualCalendarPath(Settings $settings): string
+    {
+        return $settings->getProjectDir() . '/data/visual_calendar_mapping.json';
+    }
+
+    private function getVisualCalendarStatusDir(Settings $settings): string
+    {
+        return $settings->getProjectDir() . '/data/pluppkalender';
+    }
 
     private function calculateColorIndexForVisits(Collection $visits): array
     {

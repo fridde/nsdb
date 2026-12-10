@@ -75,6 +75,8 @@ yarn-error.log
 /data/temp_records/*
 /deployment.php
 /data/bus_routes.json
+/data/visual_calendar_mapping.json
+/data/pluppkalender/
 data/all_people.txt
 /.junie/
 

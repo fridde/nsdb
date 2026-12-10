@@ -36,7 +36,7 @@ class Topic
     public ?string $Symbol = null;
 
     #[ORM\Column(nullable: true)]
-    public ?float $ColleaguesPerGroup = null;
+    public ?float $ColleaguesPerGroup = 1.0;
 
     #[ORM\ManyToOne(inversedBy: "Topics")]
     public Location $Location;
