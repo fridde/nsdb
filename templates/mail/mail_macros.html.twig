@@ -10,7 +10,7 @@
     <ul>
         {% for visit in visits %}
             <li>{{ visit.DateString }}: <a href="{{ visit.Topic.Url }}">{{ visit.Topic.LongestName }}</a>
-                {%- if user.Groups|length > 1 %} [{{ visit.Group.Name }}]{%- endif -%}
+                {%- if user.ActiveGroups|length > 1 %} [{{ visit.Group.Name }}]{%- endif -%}
             </li>
         {% endfor %}
     </ul>
