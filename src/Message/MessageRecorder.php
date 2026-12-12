@@ -48,7 +48,10 @@ class MessageRecorder
     public function saveTempRecordsToFile(): string
     {
         $serialized = serialize($this->tempRecords->toArray());
-        $random = substr(md5(hrtime(true)), 0 , 5);
+        $random = true
+                |> hrtime(...)
+                |> md5(...)
+                |> (fn($x) => substr($x, 0, 5));
         $this->fs->dumpFile($this->md->getTempRecordsPath($random), $serialized);
 
         return $random;
@@ -56,12 +59,15 @@ class MessageRecorder
 
     public function saveTempRecordsToDB(string $token): void
     {
-        /** @var User $user  */
         $user = $this->security->getUser();
         $records = $this->loadTempRecords($token);
         ExtendedCollection::create($records)
-            ->walk(fn(Record $r) => $r->User = $user)
-            ->walk(fn(Record $r) => $this->em->persist($r));
+            ->walk(function (Record $r) use ($user) {
+                if ($user instanceof User) {
+                    $r->User = $user;
+                }
+                $this->em->persist($r);
+            });
         $this->em->flush();
     }
 
