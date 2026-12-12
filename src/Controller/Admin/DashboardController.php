@@ -33,6 +33,7 @@ class DashboardController extends AbstractDashboardController
             ['Arbetsfördelning', 'user-clock', 'tools_schedule_colleagues'],
 //            ['Bekräfta buss', 'tasks', 'tools_confirm_bus_orders'],
             ['Fördela besöksdatum', 'network-wired', 'tools_distribute_visits'],
+            ['Byt besök', 'right-left', 'tools_swap_visits'],
             ['Läs in pluppkalendern','book-open','tools_convert_visual_calendar'],
             ['Satsvis redigering', 'layer-group', 'tools_batch_edit'],
             ['Lägg till grupper', 'plus-square', 'tools_add_groups'],

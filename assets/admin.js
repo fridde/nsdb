@@ -12,6 +12,7 @@ import datepickerSettings from "./datepicker";
 import DistributeVisits from "./DistributeVisits";
 import BatchEdit from "./BatchEdit";
 import VisualCalendar from "./VisualCalendar";
+import SwapVisits from "./SwapVisits";
 
 import './styles/admin.css';
 import Edit from "./Edit";
@@ -66,6 +67,11 @@ $(document).ready(() => {
         $('#increase-segment-action').on('click', BE.increaseSegment);
         $('#rename-to-parts-action').on('click', BE.renameToParts);
         $('#save-visible-action').on('click', BE.openSaveModal);
+    }
+
+    if($('#swap-visits').length){
+        $('#swap-visits-button').on('click', SwapVisits.showConfirmation);
+        $('#swap-visits-confirm-button').on('click', SwapVisits.swap);
     }
 
     if($('#visual-calendar').length){  // == exists

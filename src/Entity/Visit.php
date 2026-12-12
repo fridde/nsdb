@@ -110,6 +110,26 @@ class Visit
         return $this->Group instanceof Group;
     }
 
+    /**
+     * Swaps the group of this visit with the group of another visit of the same topic.
+     *
+     * @throws \InvalidArgumentException if the other visit is this visit or belongs to another topic
+     */
+    public function swapGroupWith(self $other): void
+    {
+        if ($other === $this) {
+            throw new \InvalidArgumentException('Ett besök kan inte byta grupp med sig självt.');
+        }
+
+        if ($this->Topic->id !== $other->Topic->id) {
+            throw new \InvalidArgumentException('Besöken måste ha samma ämne.');
+        }
+
+        $group = $this->Group;
+        $this->Group = $other->Group;
+        $other->Group = $group;
+    }
+
     public function getDateInstance(): Carbon
     {
         return Carbon::parse($this->Date);

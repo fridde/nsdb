@@ -215,6 +215,31 @@ class AdminApiController extends AbstractController
         return new JsonResponse(['success' => true]);
     }
 
+    #[Route('/api/swap-visits', methods: ['POST'])]
+    #[IsGranted(Role::SUPER_ADMIN)]
+    public function swapVisitGroups(
+        Request $request,
+    ): JsonResponse
+    {
+        $visitA = $this->rc->getVisitRepo()->find($request->getPayload()->getInt('visit_a'));
+        $visitB = $this->rc->getVisitRepo()->find($request->getPayload()->getInt('visit_b'));
+
+        if (!($visitA instanceof Visit) || !($visitB instanceof Visit)) {
+            throw new \InvalidArgumentException('Båda besöken måste finnas.');
+        }
+        if ($visitA === $visitB) {
+            throw new \InvalidArgumentException('Besöken måste vara olika.');
+        }
+        if (!$visitA->Active || !$visitB->Active || !$visitA->isAfterToday() || !$visitB->isAfterToday()) {
+            throw new \InvalidArgumentException('Bara aktiva framtida besök kan byta grupp.');
+        }
+
+        $visitA->swapGroupWith($visitB);
+        $this->em->flush();
+
+        return new JsonResponse(['success' => true]);
+    }
+
     #[Route('/api/get-valid-cron-key')]
     #[IsGranted(Role::SUPER_ADMIN)]
     public function getValidCronKey(): JsonResponse

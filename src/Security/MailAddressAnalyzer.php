@@ -9,6 +9,10 @@ trait MailAddressAnalyzer
 
 
     public function determineOAuthScheme(string $mailAddress): ?string {
+        if (!str_contains($mailAddress, '@')) {
+            return null;
+        }
+
         $domain = explode('@', strtolower(trim($mailAddress)))[1];
 
         return match ($domain) {

@@ -38,7 +38,7 @@ class SameSchoolVoter extends Voter
 
     protected function supports(string $attribute, $subject): bool
     {
-        return in_array($attribute, self::ACTIONS, true) && $this->hasRightClass($subject) !== null;
+        return in_array($attribute, self::ACTIONS, true) && $this->hasRightClass($subject);
     }
 
     protected function voteOnAttribute(string $attribute, $subject, TokenInterface $token, Vote|null $vote = null): bool

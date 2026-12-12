@@ -1,0 +1,71 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block page_title 'Byt besök' %}
+
+{% block admin_page_content %}
+
+    {% if this_topic is defined %}
+
+        <h1>{{ this_topic.ShortName }}</h1>
+        <div>
+            <a href="{{ ea_url().setRoute("tools_swap_visits") }}">Tillbaka till översikt</a>
+        </div>
+
+        <div id="swap-visits" data-topic-id="{{ this_topic.id }}">
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label for="swap-visit-a">Första besöket</label>
+                    <select id="swap-visit-a" class="form-select">
+                        <option value="">Välj besök</option>
+                        {% for visit in visits %}
+                            <option value="{{ visit.id }}">
+                                {{ visit.DateString }}{% if visit.Group %} – {{ visit.Group }}{% else %} – Ingen grupp{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6">
+                    <label for="swap-visit-b">Andra besöket</label>
+                    <select id="swap-visit-b" class="form-select">
+                        <option value="">Välj besök</option>
+                        {% for visit in visits %}
+                            <option value="{{ visit.id }}">
+                                {{ visit.DateString }}{% if visit.Group %} – {{ visit.Group }}{% else %} – Ingen grupp{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button id="swap-visits-button" class="btn btn-primary">Byt grupper</button>
+        </div>
+
+        <div class="modal fade" id="swap-visits-confirm-modal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Byt grupper</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Stäng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Vill du byta grupper mellan följande besök?</p>
+                        <p id="swap-visits-confirm-text"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Avbryt</button>
+                        <button type="button" id="swap-visits-confirm-button" class="btn btn-primary">Byt grupper</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <ul>
+            {% for topic_obj in topics %}
+                <li>
+                    <a href="{{ ea_url().setRoute("tools_swap_visits", {"topic": topic_obj.id}) }}">{{ topic_obj.ShortName }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+{% endblock %}

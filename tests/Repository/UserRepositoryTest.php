@@ -5,23 +5,10 @@ namespace App\Tests\Repository;
 use App\Entity\School;
 use App\Entity\User;
 use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use App\Tests\Support\DatabaseTestCase;
 
-class UserRepositoryTest extends KernelTestCase
+class UserRepositoryTest extends DatabaseTestCase
 {
-    private EntityManagerInterface $em;
-
-    protected function setUp(): void
-    {
-        self::bootKernel();
-        $this->em = self::getContainer()->get('doctrine.orm.entity_manager');
-        $this->em->getConfiguration()->setUseSchemaEditorApi(true);
-        $tool = new SchemaTool($this->em);
-        $tool->dropDatabase();
-        $tool->createSchema($this->em->getMetadataFactory()->getAllMetadata());
-    }
 
     private function school(string $id): School
     {

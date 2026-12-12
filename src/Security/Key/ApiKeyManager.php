@@ -65,6 +65,10 @@ class ApiKeyManager
 
     public function isValidKey(Key $key): bool
     {
+        if (!$key->isValidType()) {
+            return false;
+        }
+
         return $this->calculateHashForKey($key) === $key->hash;
     }
 
@@ -74,7 +78,8 @@ class ApiKeyManager
         return (string)match ($key->type) {
             Key::TYPE_ANON, Key::TYPE_LOGIN => Key::getDayFiveHoursAgo(),
             Key::TYPE_COOKIE, Key::TYPE_URL => Key::getHalfAYearAgo(),
-            Key::TYPE_CRON => $this->cronKeyVersion
+            Key::TYPE_CRON => $this->cronKeyVersion,
+            default => ''
         };
     }
 

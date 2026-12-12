@@ -211,6 +211,9 @@ class User implements UserInterface
 
     public function getFilteredAcronym(): ?string
     {
+        if ($this->Acronym === null) {
+            return null;
+        }
         if (str_contains($this->Acronym, ':')) {
             return explode(':', $this->Acronym)[1];
         }

@@ -19,7 +19,11 @@ class Topic
     #[ORM\Column(nullable: true, enumType: Segment::class)]
     public ?Segment $Segment = null {
         set(Segment|string|null $Segment) {
-            $this->Segment = ($Segment instanceof Segment ? $Segment : Segment::tryFrom($Segment));
+            $this->Segment = match (true) {
+                $Segment instanceof Segment => $Segment,
+                $Segment === null => null,
+                default => Segment::tryFrom($Segment),
+            };
         }
     }
 

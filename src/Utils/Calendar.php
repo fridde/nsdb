@@ -228,7 +228,7 @@ class Calendar
 
         $firstLetterBase32 = base_convert(ord($firstLetter), 10, 32);
 
-        $number = str_pad($event->id, 8, '0', STR_PAD_LEFT);
+        $number = str_pad((string) $event->id, 8, '0', STR_PAD_LEFT);
 
         return $firstLetterBase32 . $number;
     }

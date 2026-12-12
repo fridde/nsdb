@@ -111,6 +111,23 @@ class ToolController extends DashboardController
         return ['topics' => $topics] + ($data ?? []);
     }
 
+    #[Route('/admin/swap-visits/{topic}', name: 'tools_swap_visits')]
+    #[Template('admin/tools/swap_visits.html.twig')]
+    public function swapVisits(?Topic $topic = null): array
+    {
+        if ($topic !== null) {
+            return [
+                'this_topic' => $topic,
+                'visits' => $this->rc->getVisitRepo()->getActiveVisitsWithTopic($topic),
+            ];
+        }
+
+        $topics = $this->rc->getTopicRepo()->getActiveTopics()
+            ->filter(fn(Topic $t) => $this->rc->getVisitRepo()->getActiveVisitsWithTopic($t)->count() >= 2);
+
+        return ['topics' => $topics];
+    }
+
     #[Route('/admin/plan-year', name: 'tools_plan_year')]
     #[Template('admin/tools/plan_year.html.twig')]
     public function planYear(): array
