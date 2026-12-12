@@ -101,6 +101,14 @@ table#bus-settings td:hover {
     color: red;
 }
 
+.distribute-visits-container table {
+    /* EasyAdmin styles every table in custom pages as prose content and forces it
+       to full width, which stacks the two tables below each other. Keep them at
+       their natural width so they end up next to each other again. */
+    width: auto;
+    margin: 0;
+}
+
 table#distribute-visits-groups td {
     min-width: 90px;
     height: 30px;

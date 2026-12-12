@@ -6,7 +6,7 @@ loadini ~/projekt/\$PROJECT_NAME/.env.local
 cd ~/projekt/\$PROJECT_NAME
 sf-dmm
 
-build_outlook_interactor
+## build_outlook_interactor
 
 composer install --no-scripts
 
@@ -18,7 +18,7 @@ git status
 git add -A && git commit -m "More work"
 git push
 
-# winphp ./vendor/bin/phpunit
+docker exec -it apache-with-php ./vendor/bin/phpunit
 
 mkdir -p \$STAGING && cd \$STAGING
 

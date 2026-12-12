@@ -6,8 +6,8 @@
         <table>
         {% for message in messages %}
             <tr>
-                <td>{{ message.Subject }}</td>
-                <td>{{ message.To[0].Address }}</td>
+                <td>{{ message.getSubject }}</td>
+                <td>{{ message.getTo[0].Address }}</td>
             </tr>
         {% endfor %}
         </table>
